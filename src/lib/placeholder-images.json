@@ -5,6 +5,12 @@
       "description": "A beautiful lush green farm field under a blue sky.",
       "imageUrl": "https://images.unsplash.com/photo-1696441567908-6a04d49e1350?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxmYXJtJTIwZmllbGR8ZW58MHx8fHwxNzYzNDM1MDAzfDA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "farm field"
+    },
+    {
+      "id": "plant-diagnosis",
+      "description": "A person holding a smartphone to take a picture of a plant leaf.",
+      "imageUrl": "https://images.unsplash.com/photo-1614090361678-ef968803c6a2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxwbGFudCUyMGRpYWdub3Npc3xlbnwwfHx8fDE3NjM0ODUwODB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "plant diagnosis"
     }
   ]
 }

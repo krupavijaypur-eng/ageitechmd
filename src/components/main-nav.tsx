@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, Leaf, LineChart, FileText, Tractor, Bot } from "lucide-react";
+import { LayoutGrid, Leaf, LineChart, FileText, Tractor, Bot, Bug } from "lucide-react";
 
 import {
   SidebarHeader,
@@ -19,6 +19,7 @@ const links = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutGrid },
   { name: "Recommendations", href: "/dashboard/recommendations", icon: Leaf },
   { name: "Market Prices", href: "/dashboard/market", icon: LineChart },
+  { name: "Diagnosis", href: "/dashboard/diagnosis", icon: Bug },
   { name: "Business Proposal", href: "/dashboard/proposal", icon: FileText },
   { name: "My Farm", href: "/dashboard/farm", icon: Tractor },
 ];
@@ -37,7 +38,7 @@ export function MainNav() {
       <SidebarContent>
         <SidebarMenu>
           {links.map((link) => {
-            const isActive = pathname === link.href;
+            const isActive = pathname === link.href || (link.href !== "/dashboard" && pathname.startsWith(link.href));
             return (
               <SidebarMenuItem key={link.name}>
                 <SidebarMenuButton
