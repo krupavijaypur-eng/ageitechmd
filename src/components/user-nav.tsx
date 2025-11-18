@@ -13,7 +13,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTranslation } from "@/hooks/use-translation.tsx";
-import { LanguageSwitcher } from "./language-switcher";
 
 export function UserNav() {
   const { t } = useTranslation();
@@ -39,12 +38,10 @@ export function UserNav() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-            <div className="px-2 py-1.5">
-                <LanguageSwitcher />
-            </div>
+          <DropdownMenuItem>{t('userNav.profile')}</DropdownMenuItem>
+          <DropdownMenuItem>{t('userNav.settings')}</DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>{t('userNav.profile')}</DropdownMenuItem>
         <DropdownMenuItem>{t('userNav.logout')}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -5,6 +5,7 @@ import { MainNav } from "@/components/main-nav";
 import { UserNav } from "@/components/user-nav";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { I18nProvider } from "@/hooks/use-translation.tsx";
+import { LanguageSwitcher } from "@/components/language-switcher";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
@@ -17,7 +18,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
           <div className="flex flex-col">
             <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
               <SidebarTrigger className="sm:hidden" />
-              <div className="flex w-full items-center justify-end">
+              <div className="ml-auto flex items-center gap-4">
+                <LanguageSwitcher />
                 <UserNav />
               </div>
             </header>
