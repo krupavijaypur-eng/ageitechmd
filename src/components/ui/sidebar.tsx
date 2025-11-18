@@ -299,9 +299,6 @@ const SidebarInset = React.forwardRef<
       ref={ref}
       className={cn(
         "relative flex min-h-svh flex-1 flex-col bg-background",
-        "md:peer-data-[state=expanded]:ml-[var(--sidebar-width)]",
-        "md:peer-data-[state=collapsed]:peer-data-[collapsible=icon]:ml-[var(--sidebar-width-icon)]",
-        "peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow",
         className
       )}
       {...props}
@@ -540,47 +537,34 @@ const SidebarMenuButton = React.forwardRef<
     const { isMobile, state } = useSidebar()
 
     const button = (
-      <Comp
-        ref={ref}
-        data-sidebar="menu-button"
-        data-size={size}
-        data-active={isActive}
-        className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
-        {...props}
-      >
-        {children}
-        {state === "expanded" && !isMobile && tooltip && (
-          <span className="flex-1 truncate">
-            {typeof tooltip === "string" ? tooltip : (tooltip as any)?.children}
-          </span>
-        )}
-      </Comp>
-    )
-
-    if (!tooltip || (state === "expanded" && !isMobile)) {
-      return button
+        <Comp
+          ref={ref}
+          data-sidebar="menu-button"
+          data-size={size}
+          data-active={isActive}
+          className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
+          {...props}
+        >
+          {children}
+        </Comp>
+      );
+  
+    if (!tooltip || isMobile) {
+      return button;
     }
-    
-    if (typeof tooltip === 'string') {
-        tooltip = {
-            children: tooltip
-        }
-    }
-
-
-    const content = <TooltipContent
-        side="right"
-        align="center"
-        {...tooltip}
-      />
-
-
+  
+    const tooltipContent = typeof tooltip === 'string' ? tooltip : (tooltip as any)?.children;
+  
     return (
       <Tooltip>
-        <TooltipTrigger asChild>{button}</TooltipTrigger>
-        {content}
+        <TooltipTrigger asChild>
+           {state === 'collapsed' ? button : <div className="w-full">{button}</div>}
+        </TooltipTrigger>
+        <TooltipContent side="right" align="center">
+          {tooltipContent}
+        </TooltipContent>
       </Tooltip>
-    )
+    );
   }
 )
 SidebarMenuButton.displayName = "SidebarMenuButton"
