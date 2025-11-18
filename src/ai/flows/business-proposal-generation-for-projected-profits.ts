@@ -23,11 +23,11 @@ const BusinessProposalInputSchema = z.object({
     .describe('The crops recommended by the software.'),
   currentProfit: z
     .number()
-    .describe('The current annual profit of the farm in USD.'),
+    .describe('The current annual profit of the farm in INR.'),
   projectedProfit: z
     .number()
     .describe(
-      'The projected annual profit of the farm in USD after implementing the recommended crops.'
+      'The projected annual profit of the farm in INR after implementing the recommended crops.'
     ),
   soilAnalysisSummary: z
     .string()
@@ -53,14 +53,14 @@ const prompt = ai.definePrompt({
   output: {schema: BusinessProposalOutputSchema},
   prompt: `You are an AI assistant specialized in creating business proposals for farmers.
 
-  Based on the information provided, generate a business proposal that highlights the potential increase in profits from switching to the recommended crops.
+  Based on the information provided, generate a business proposal that highlights the potential increase in profits from switching to the recommended crops. All financial figures should be in Indian Rupees (INR).
 
   Farm Name: {{{farmName}}}
   Farmer Name: {{{farmerName}}}
   Current Crops: {{{currentCrops}}}
   Recommended Crops: {{{recommendedCrops}}}
-  Current Annual Profit: {{{currentProfit}}}
-  Projected Annual Profit: {{{projectedProfit}}}
+  Current Annual Profit: {{{currentProfit}}} INR
+  Projected Annual Profit: {{{projectedProfit}}} INR
   Soil Analysis Summary: {{{soilAnalysisSummary}}}
   Market Trend Summary: {{{marketTrendSummary}}}
 
@@ -87,4 +87,3 @@ const businessProposalFlow = ai.defineFlow(
     return output!;
   }
 );
-

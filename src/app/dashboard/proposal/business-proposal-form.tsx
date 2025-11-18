@@ -95,10 +95,10 @@ export function BusinessProposalForm() {
                 </div>
                 <div className="grid md:grid-cols-2 gap-6">
                     <FormField name="currentProfit" control={form.control} render={({ field }) => (
-                        <FormItem><FormLabel>Current Annual Profit (USD)</FormLabel><FormControl><Input type="number" placeholder="e.g., 50000" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Current Annual Profit (INR)</FormLabel><FormControl><Input type="number" placeholder="e.g., 50000" {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
                     <FormField name="projectedProfit" control={form.control} render={({ field }) => (
-                        <FormItem><FormLabel>Projected Annual Profit (USD)</FormLabel><FormControl><Input type="number" placeholder="e.g., 85000" {...field} /></FormControl><FormMessage /></FormItem>
+                        <FormItem><FormLabel>Projected Annual Profit (INR)</FormLabel><FormControl><Input type="number" placeholder="e.g., 85000" {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
                 </div>
                 <FormField name="soilAnalysisSummary" control={form.control} render={({ field }) => (
