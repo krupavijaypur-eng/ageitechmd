@@ -1,9 +1,12 @@
 
+"use client";
+
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Tractor } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useTranslation } from "@/hooks/use-translation.tsx";
 
 const farmData = {
     name: "Sunny Meadows Farm",
@@ -26,52 +29,54 @@ const harvests = [
 
 
 export default function FarmPage() {
+  const { t } = useTranslation();
+
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Tractor className="text-primary h-6 w-6" /> My Farm</CardTitle>
+          <CardTitle className="flex items-center gap-2"><Tractor className="text-primary h-6 w-6" /> {t('farm.title')}</CardTitle>
           <CardDescription>
-            An overview of your farm's assets and performance to help you manage effectively.
+            {t('farm.description')}
           </CardDescription>
         </CardHeader>
         <CardContent>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm p-4 border rounded-lg bg-muted/50">
                 <div>
-                    <p className="text-muted-foreground">Farm Name</p>
+                    <p className="text-muted-foreground">{t('farm.farmName')}</p>
                     <p className="font-medium">{farmData.name}</p>
                 </div>
                  <div>
-                    <p className="text-muted-foreground">Owner</p>
+                    <p className="text-muted-foreground">{t('farm.owner')}</p>
                     <p className="font-medium">{farmData.owner}</p>
                 </div>
                  <div>
-                    <p className="text-muted-foreground">Location</p>
+                    <p className="text-muted-foreground">{t('farm.location')}</p>
                     <p className="font-medium">{farmData.location}</p>
                 </div>
                  <div>
-                    <p className="text-muted-foreground">Total Size</p>
+                    <p className="text-muted-foreground">{t('farm.totalSize')}</p>
                     <p className="font-medium">{farmData.size} acres</p>
                 </div>
             </div>
             <div className="flex justify-end mt-4">
-                <Button>Edit Farm Details</Button>
+                <Button>{t('farm.editDetails')}</Button>
             </div>
         </CardContent>
       </Card>
       
       <Card>
         <CardHeader>
-            <CardTitle>Fields</CardTitle>
+            <CardTitle>{t('farm.fields.title')}</CardTitle>
         </CardHeader>
         <CardContent>
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Field Name</TableHead>
-                        <TableHead>Size (acres)</TableHead>
-                        <TableHead>Current Crop</TableHead>
-                        <TableHead className="text-right">Status</TableHead>
+                        <TableHead>{t('farm.fields.name')}</TableHead>
+                        <TableHead>{t('farm.fields.size')}</TableHead>
+                        <TableHead>{t('farm.fields.currentCrop')}</TableHead>
+                        <TableHead className="text-right">{t('farm.fields.status')}</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -85,7 +90,7 @@ export default function FarmPage() {
                                     variant={field.status === 'Harvested' ? 'secondary' : field.status === 'Growing' ? 'default' : 'outline'}
                                     className={field.status === 'Growing' ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300' : ''}
                                 >
-                                    {field.status}
+                                    {t(`farm.fields.statuses.${field.status.toLowerCase()}`)}
                                 </Badge>
                             </TableCell>
                         </TableRow>
@@ -97,16 +102,16 @@ export default function FarmPage() {
 
       <Card>
         <CardHeader>
-            <CardTitle>Harvest History</CardTitle>
+            <CardTitle>{t('farm.harvest.title')}</CardTitle>
         </CardHeader>
         <CardContent>
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Crop</TableHead>
-                        <TableHead>Quantity</TableHead>
-                        <TableHead>Harvest Date</TableHead>
-                        <TableHead className="text-right">Quality</TableHead>
+                        <TableHead>{t('farm.harvest.crop')}</TableHead>
+                        <TableHead>{t('farm.harvest.quantity')}</TableHead>
+                        <TableHead>{t('farm.harvest.date')}</TableHead>
+                        <TableHead className="text-right">{t('farm.harvest.quality')}</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>

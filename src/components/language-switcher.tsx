@@ -8,24 +8,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Languages } from 'lucide-react';
-import { useState } from "react";
+import { useTranslation } from "@/hooks/use-translation.tsx";
+import { Label } from "./ui/label";
 
 export function LanguageSwitcher() {
-  const [language, setLanguage] = useState("en");
-
-  const handleLanguageChange = (lang: string) => {
-    setLanguage(lang);
-    // Here you would typically change the locale of the app
-    // For now, we just log it to the console.
-    console.log(`Language changed to: ${lang}`);
-  };
+  const { language, setLanguage, t } = useTranslation();
 
   return (
-    <div className="flex items-center gap-2">
-      <Languages className="h-5 w-5 text-muted-foreground" />
-      <Select value={language} onValueChange={handleLanguageChange}>
-        <SelectTrigger className="w-[120px]">
+    <div className="grid gap-2">
+      <Label htmlFor="language-select" className="text-sm font-medium">
+        {t('settings.language.label')}
+      </Label>
+      <Select value={language} onValueChange={setLanguage}>
+        <SelectTrigger id="language-select" className="w-full">
           <SelectValue placeholder="Language" />
         </SelectTrigger>
         <SelectContent>

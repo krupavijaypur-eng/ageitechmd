@@ -1,71 +1,75 @@
 
+"use client";
+
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowRight, Leaf, LineChart, FileText, Tractor, Bug } from "lucide-react";
+import { useTranslation } from "@/hooks/use-translation.tsx";
 
 const features = [
     {
         icon: Leaf,
-        title: "Crop Recommendations",
-        description: "Get AI-powered suggestions for the best crops to plant based on your soil and market conditions.",
+        titleKey: "dashboard.features.recommendations.title",
+        descriptionKey: "dashboard.features.recommendations.description",
         href: "/dashboard/recommendations",
     },
     {
         icon: LineChart,
-        title: "Market Price Predictions",
-        description: "Stay ahead of the market with accurate price predictions for your crops.",
+        titleKey: "dashboard.features.market.title",
+        descriptionKey: "dashboard.features.market.description",
         href: "/dashboard/market",
     },
     {
         icon: Bug,
-        title: "Pest & Disease Diagnosis",
-        description: "Upload a photo of a plant to diagnose pests and diseases.",
+        titleKey: "dashboard.features.diagnosis.title",
+        descriptionKey: "dashboard.features.diagnosis.description",
         href: "/dashboard/diagnosis",
     },
     {
         icon: FileText,
-        title: "Business Proposals",
-        description: "Generate professional business proposals to secure funding or partnerships.",
+        titleKey: "dashboard.features.proposal.title",
+        descriptionKey: "dashboard.features.proposal.description",
         href: "/dashboard/proposal",
     },
     {
         icon: Tractor,
-        title: "Manage Your Farm",
-        description: "Keep track of your farm's data, fields, and harvest statistics.",
+        titleKey: "dashboard.features.farm.title",
+        descriptionKey: "dashboard.features.farm.description",
         href: "/dashboard/farm",
     },
 ];
 
 export default function DashboardPage() {
+    const { t } = useTranslation();
     return (
         <div className="space-y-6">
              <Card>
                 <CardHeader>
-                    <CardTitle>Welcome to AgriTech Business Model</CardTitle>
+                    <CardTitle>{t('dashboard.welcome')}</CardTitle>
                     <CardDescription>
-                        Get data-driven insights to boost your farm's productivity and profitability. Select a feature below to get started.
+                        {t('dashboard.description')}
                     </CardDescription>
                 </CardHeader>
             </Card>
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {features.map((feature) => (
-                    <Card key={feature.title} className="flex flex-col hover:shadow-lg transition-shadow">
+                    <Card key={feature.titleKey} className="flex flex-col hover:shadow-lg transition-shadow">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-3">
                                 <feature.icon className="h-6 w-6 text-primary" />
-                                <span className="text-lg">{feature.title}</span>
+                                <span className="text-lg">{t(feature.titleKey)}</span>
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="flex-grow">
                             <p className="text-sm text-muted-foreground">
-                                {feature.description}
+                                {t(feature.descriptionKey)}
                             </p>
                         </CardContent>
                         <CardFooter>
                             <Button asChild className="w-full">
-                                <Link href={feature.href}>Go to {feature.title} <ArrowRight className="ml-2" /></Link>
+                                <Link href={feature.href}>{t('dashboard.goTo')} {t(feature.titleKey)} <ArrowRight className="ml-2" /></Link>
                             </Button>
                         </CardFooter>
                     </Card>

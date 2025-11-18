@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,12 +13,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { LanguageSwitcher } from "./language-switcher";
+import { useTranslation } from "@/hooks/use-translation.tsx";
+import { SettingsDialog } from "./settings-dialog";
 
 export function UserNav() {
+  const { t } = useTranslation();
+  const [showSettings, setShowSettings] = useState(false);
+
   return (
-    <div className="flex items-center gap-4">
-      <LanguageSwitcher />
+    <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" className="relative h-9 w-9 rounded-full">
@@ -38,13 +42,14 @@ export function UserNav() {
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
-            <DropdownMenuItem>Profile</DropdownMenuItem>
-            <DropdownMenuItem>Settings</DropdownMenuItem>
+            <DropdownMenuItem>{t('userNav.profile')}</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setShowSettings(true)}>{t('userNav.settings')}</DropdownMenuItem>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem>Log out</DropdownMenuItem>
+          <DropdownMenuItem>{t('userNav.logout')}</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-    </div>
+      <SettingsDialog open={showSettings} onOpenChange={setShowSettings} />
+    </>
   );
 }

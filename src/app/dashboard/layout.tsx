@@ -4,26 +4,29 @@ import { SidebarProvider, Sidebar } from "@/components/ui/sidebar";
 import { MainNav } from "@/components/main-nav";
 import { UserNav } from "@/components/user-nav";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { I18nProvider } from "@/hooks/use-translation.tsx";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <SidebarProvider>
-      <div className="min-h-screen w-full bg-muted/40 sm:grid sm:grid-cols-[auto_1fr]">
-        <Sidebar className="hidden sm:flex">
-          <MainNav />
-        </Sidebar>
-        <div className="flex flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-            <SidebarTrigger className="sm:hidden" />
-            <div className="flex w-full items-center justify-end">
-              <UserNav />
-            </div>
-          </header>
-          <main className="flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
-            {children}
-          </main>
+    <I18nProvider>
+      <SidebarProvider>
+        <div className="grid min-h-screen w-full grid-cols-[auto_1fr] bg-muted/40">
+          <Sidebar className="hidden sm:flex">
+            <MainNav />
+          </Sidebar>
+          <div className="flex flex-col">
+            <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+              <SidebarTrigger className="sm:hidden" />
+              <div className="flex w-full items-center justify-end">
+                <UserNav />
+              </div>
+            </header>
+            <main className="flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
+              {children}
+            </main>
+          </div>
         </div>
-      </div>
-    </SidebarProvider>
+      </SidebarProvider>
+    </I18nProvider>
   );
 }
