@@ -24,7 +24,6 @@ export function LanguageSwitcher() {
           <SelectValue placeholder="Language" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="en">English</SelectItem>
           <SelectItem value="kn">ಕನ್ನಡ</SelectItem>
           <SelectItem value="hi">हिंदी</SelectItem>
         </SelectContent>

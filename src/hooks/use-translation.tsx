@@ -2,11 +2,10 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import en from '@/locales/en.json';
 import kn from '@/locales/kn.json';
 import hi from '@/locales/hi.json';
 
-const translations = { en, kn, hi };
+const translations = { kn, hi };
 
 type Language = keyof typeof translations;
 
@@ -25,7 +24,7 @@ const getNestedTranslation = (language: Language, key: string): string | undefin
 };
 
 export const I18nProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [language, setLanguageState] = useState<Language>('en');
+  const [language, setLanguageState] = useState<Language>('kn');
 
   useEffect(() => {
     const storedLanguage = localStorage.getItem('language') as Language;
