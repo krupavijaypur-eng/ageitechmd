@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/hooks/use-translation.tsx";
 
 const formSchema = z.object({
   soilAnalysis: z.string().min(10, "Please provide more detailed soil analysis."),
@@ -34,6 +35,7 @@ export function RecommendationForm() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<CropRecommendationOutput | null>(null);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -55,8 +57,8 @@ export function RecommendationForm() {
       console.error(error);
       toast({
         variant: "destructive",
-        title: "An error occurred.",
-        description: "Failed to get crop recommendations. Please try again.",
+        title: t('recommendations.form.error.title'),
+        description: t('recommendations.form.error.description'),
       });
     } finally {
       setLoading(false);
@@ -67,7 +69,7 @@ export function RecommendationForm() {
     <>
       <Card>
         <CardHeader>
-          <CardTitle>Farm Data</CardTitle>
+          <CardTitle>{t('recommendations.form.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -78,16 +80,16 @@ export function RecommendationForm() {
                   name="soilAnalysis"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Soil Analysis</FormLabel>
+                      <FormLabel>{t('recommendations.form.soilAnalysis.label')}</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="e.g., pH: 6.5, Nitrogen: High, Phosphorus: Medium, Potassium: Low"
+                          placeholder={t('recommendations.form.soilAnalysis.placeholder')}
                           className="h-32"
                           {...field}
                         />
                       </FormControl>
                       <FormDescription>
-                        Enter the results from your soil test.
+                        {t('recommendations.form.soilAnalysis.description')}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -98,16 +100,16 @@ export function RecommendationForm() {
                   name="marketTrends"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Market Trends</FormLabel>
+                      <FormLabel>{t('recommendations.form.marketTrends.label')}</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="e.g., High demand for organic vegetables, stable prices for corn."
+                          placeholder={t('recommendations.form.marketTrends.placeholder')}
                           className="h-32"
                           {...field}
                         />
                       </FormControl>
                       <FormDescription>
-                        Describe any local or regional market trends you're aware of.
+                        {t('recommendations.form.marketTrends.description')}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -120,12 +122,12 @@ export function RecommendationForm() {
                   name="location"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Location</FormLabel>
+                      <FormLabel>{t('recommendations.form.location.label')}</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Central Valley, California" {...field} />
+                        <Input placeholder={t('recommendations.form.location.placeholder')} {...field} />
                       </FormControl>
                       <FormDescription>
-                        The geographical location of your farm.
+                        {t('recommendations.form.location.description')}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -136,12 +138,12 @@ export function RecommendationForm() {
                   name="farmSize"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Farm Size (acres)</FormLabel>
+                      <FormLabel>{t('recommendations.form.farmSize.label')}</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="e.g., 50" {...field} />
+                        <Input type="number" placeholder={t('recommendations.form.farmSize.placeholder')} {...field} />
                       </FormControl>
                       <FormDescription>
-                        The total acreage of your farm.
+                        {t('recommendations.form.farmSize.description')}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -150,7 +152,7 @@ export function RecommendationForm() {
               </div>
               <Button type="submit" disabled={loading}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Get Recommendations
+                {t('recommendations.form.submit')}
               </Button>
             </form>
           </Form>
@@ -160,18 +162,18 @@ export function RecommendationForm() {
       {loading && (
         <div className="flex justify-center items-center p-8 rounded-lg border bg-card mt-6">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <p className="ml-4 text-muted-foreground">Generating recommendations...</p>
+            <p className="ml-4 text-muted-foreground">{t('recommendations.form.loading')}</p>
         </div>
       )}
 
       {result && (
         <Card className="mt-6 animate-in fade-in-50">
           <CardHeader>
-            <CardTitle>AI-Powered Recommendations</CardTitle>
+            <CardTitle>{t('recommendations.result.title')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             <div>
-              <h3 className="font-semibold text-lg text-primary">Recommended Crops</h3>
+              <h3 className="font-semibold text-lg text-primary">{t('recommendations.result.recommendedCrops')}</h3>
               <ul className="list-disc list-inside mt-2 space-y-1 bg-muted/50 p-4 rounded-md">
                 {result.recommendedCrops.map((crop, index) => (
                   <li key={index} className="text-foreground font-medium">{crop}</li>
@@ -179,7 +181,7 @@ export function RecommendationForm() {
               </ul>
             </div>
             <div>
-              <h3 className="font-semibold text-lg text-primary">Rationale</h3>
+              <h3 className="font-semibold text-lg text-primary">{t('recommendations.result.rationale')}</h3>
               <p className="text-muted-foreground whitespace-pre-wrap mt-2">{result.rationale}</p>
             </div>
           </CardContent>

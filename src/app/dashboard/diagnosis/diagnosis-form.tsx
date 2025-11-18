@@ -23,6 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, CheckCircle, XCircle, AlertTriangle, Bug, Leaf, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/hooks/use-translation.tsx";
 
 const formSchema = z.object({
   description: z.string().min(10, "Please provide a more detailed description."),
@@ -41,6 +42,7 @@ export function DiagnosisForm() {
   const [preview, setPreview] = useState<string | null>(null);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { t } = useTranslation();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -85,8 +87,8 @@ export function DiagnosisForm() {
       console.error(error);
       toast({
         variant: "destructive",
-        title: "An error occurred.",
-        description: "Failed to get plant diagnosis. Please try again.",
+        title: t('diagnosis.form.error.title'),
+        description: t('diagnosis.form.error.description'),
       });
     } finally {
       setLoading(false);
@@ -97,7 +99,7 @@ export function DiagnosisForm() {
     <>
       <Card>
         <CardHeader>
-          <CardTitle>Diagnosis Input</CardTitle>
+          <CardTitle>{t('diagnosis.form.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -108,12 +110,12 @@ export function DiagnosisForm() {
                   name="photo"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Photo of Plant</FormLabel>
+                      <FormLabel>{t('diagnosis.form.photo.label')}</FormLabel>
                       <FormControl>
                           <Input type="file" accept="image/png, image/jpeg, image/webp" onChange={handlePhotoChange} ref={fileInputRef} />
                       </FormControl>
                       <FormDescription>
-                        Upload a clear photo of the affected plant (max 5MB).
+                        {t('diagnosis.form.photo.description')}
                       </FormDescription>
                       <FormMessage />
                        {preview && (
@@ -129,16 +131,16 @@ export function DiagnosisForm() {
                   name="description"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Problem Description</FormLabel>
+                      <FormLabel>{t('diagnosis.form.description.label')}</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="e.g., The leaves are turning yellow and have brown spots. I also see small white insects on the underside of the leaves."
+                          placeholder={t('diagnosis.form.description.placeholder')}
                           className="h-48"
                           {...field}
                         />
                       </FormControl>
                       <FormDescription>
-                        Describe the symptoms you've observed.
+                        {t('diagnosis.form.description.description')}
                       </FormDescription>
                       <FormMessage />
                     </FormItem>
@@ -148,7 +150,7 @@ export function DiagnosisForm() {
 
               <Button type="submit" disabled={loading}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Diagnose Plant
+                {t('diagnosis.form.submit')}
               </Button>
             </form>
           </Form>
@@ -158,14 +160,14 @@ export function DiagnosisForm() {
       {loading && (
         <div className="flex justify-center items-center p-8 rounded-lg border bg-card mt-6">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <p className="ml-4 text-muted-foreground">AI is analyzing your plant...</p>
+            <p className="ml-4 text-muted-foreground">{t('diagnosis.form.loading')}</p>
         </div>
       )}
 
       {result && (
         <Card className="mt-6 animate-in fade-in-50">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Sparkles className="text-primary"/> AI Diagnosis Result</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Sparkles className="text-primary"/>{t('diagnosis.result.title')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             {!result.isPlant ? (
@@ -182,18 +184,18 @@ export function DiagnosisForm() {
                                 <CheckCircle className="h-8 w-8 mx-auto text-green-600" /> : 
                                 <XCircle className="h-8 w-8 mx-auto text-destructive" />
                             }
-                            <CardTitle className="text-lg font-medium">Health Status</CardTitle>
+                            <CardTitle className="text-lg font-medium">{t('diagnosis.result.healthStatus')}</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <div className={`text-3xl font-bold ${result.isHealthy ? 'text-green-600' : 'text-destructive'}`}>
-                                {result.isHealthy ? 'Healthy' : 'Unhealthy'}
+                                {result.isHealthy ? t('diagnosis.result.healthy') : t('diagnosis.result.unhealthy')}
                             </div>
                         </CardContent>
                     </Card>
                      <Card>
                         <CardHeader className="space-y-2">
                             <Leaf className="h-8 w-8 mx-auto text-primary" />
-                            <CardTitle className="text-lg font-medium">Plant Name</CardTitle>
+                            <CardTitle className="text-lg font-medium">{t('diagnosis.result.plantName')}</CardTitle>
                         </CardHeader>
                         <CardContent>
                             <div className="text-3xl font-bold">{result.plantName}</div>
@@ -203,7 +205,7 @@ export function DiagnosisForm() {
                  <Card>
                     <CardHeader className="space-y-2">
                         <Bug className="h-8 w-8 text-primary" />
-                        <CardTitle className="text-lg font-medium">Diagnosis</CardTitle>
+                        <CardTitle className="text-lg font-medium">{t('diagnosis.result.diagnosis')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <p className="text-muted-foreground">{result.diagnosis}</p>
@@ -212,7 +214,7 @@ export function DiagnosisForm() {
                  <Card>
                     <CardHeader className="space-y-2">
                         <Sparkles className="h-8 w-8 text-primary" />
-                        <CardTitle className="text-lg font-medium">Recommended Remediation</CardTitle>
+                        <CardTitle className="text-lg font-medium">{t('diagnosis.result.remediation')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <p className="text-muted-foreground whitespace-pre-wrap">{result.remediation}</p>

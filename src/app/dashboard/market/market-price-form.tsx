@@ -21,6 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, TrendingUp, Shield, BarChart } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "@/hooks/use-translation.tsx";
 
 const formSchema = z.object({
   crop: z.string().min(2, "Crop name is required."),
@@ -32,6 +33,7 @@ export function MarketPriceForm() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<MarketPricePredictionOutput | null>(null);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -51,8 +53,8 @@ export function MarketPriceForm() {
       console.error(error);
        toast({
         variant: "destructive",
-        title: "An error occurred.",
-        description: "Failed to get market price prediction. Please try again.",
+        title: t('market.form.error.title'),
+        description: t('market.form.error.description'),
       });
     } finally {
       setLoading(false);
@@ -63,7 +65,7 @@ export function MarketPriceForm() {
     <>
       <Card>
         <CardHeader>
-          <CardTitle>Prediction Inputs</CardTitle>
+          <CardTitle>{t('market.form.title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -74,9 +76,9 @@ export function MarketPriceForm() {
                   name="crop"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Crop</FormLabel>
+                      <FormLabel>{t('market.form.crop.label')}</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Wheat" {...field} />
+                        <Input placeholder={t('market.form.crop.placeholder')} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -87,9 +89,9 @@ export function MarketPriceForm() {
                   name="location"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Location</FormLabel>
+                      <FormLabel>{t('market.form.location.label')}</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Kansas, USA" {...field} />
+                        <Input placeholder={t('market.form.location.placeholder')} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -100,17 +102,17 @@ export function MarketPriceForm() {
                     name="timeHorizon"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Time Horizon</FormLabel>
+                        <FormLabel>{t('market.form.timeHorizon.label')}</FormLabel>
                         <Select onValueChange={field.onChange} defaultValue={field.value}>
                             <FormControl>
                             <SelectTrigger>
-                                <SelectValue placeholder="Select a time horizon" />
+                                <SelectValue placeholder={t('market.form.timeHorizon.placeholder')} />
                             </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                            <SelectItem value="3 months">3 months</SelectItem>
-                            <SelectItem value="6 months">6 months</SelectItem>
-                            <SelectItem value="1 year">1 year</SelectItem>
+                            <SelectItem value="3 months">{t('market.form.timeHorizon.3months')}</SelectItem>
+                            <SelectItem value="6 months">{t('market.form.timeHorizon.6months')}</SelectItem>
+                            <SelectItem value="1 year">{t('market.form.timeHorizon.1year')}</SelectItem>
                             </SelectContent>
                         </Select>
                         <FormMessage />
@@ -120,7 +122,7 @@ export function MarketPriceForm() {
               </div>
               <Button type="submit" disabled={loading}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Predict Price
+                {t('market.form.submit')}
               </Button>
             </form>
           </Form>
@@ -130,21 +132,21 @@ export function MarketPriceForm() {
       {loading && (
         <div className="flex justify-center items-center p-8 rounded-lg border bg-card mt-6">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <p className="ml-4 text-muted-foreground">Predicting market price...</p>
+            <p className="ml-4 text-muted-foreground">{t('market.form.loading')}</p>
         </div>
       )}
 
       {result && (
         <Card className="mt-6 animate-in fade-in-50">
           <CardHeader>
-            <CardTitle>Market Price Prediction</CardTitle>
+            <CardTitle>{t('market.result.title')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="grid md:grid-cols-3 gap-6 text-center">
                 <Card>
                     <CardHeader className="space-y-2">
                         <TrendingUp className="h-8 w-8 mx-auto text-primary" />
-                        <CardTitle className="text-lg font-medium">Predicted Price</CardTitle>
+                        <CardTitle className="text-lg font-medium">{t('market.result.predictedPrice')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="text-3xl font-bold">{result.predictedPrice}</div>
@@ -153,7 +155,7 @@ export function MarketPriceForm() {
                 <Card>
                     <CardHeader className="space-y-2">
                         <Shield className="h-8 w-8 mx-auto text-primary" />
-                        <CardTitle className="text-lg font-medium">Confidence</CardTitle>
+                        <CardTitle className="text-lg font-medium">{t('market.result.confidence')}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div className="text-3xl font-bold capitalize">{result.confidence}</div>
@@ -164,7 +166,7 @@ export function MarketPriceForm() {
              <Card>
                 <CardHeader className="space-y-2">
                     <BarChart className="h-8 w-8 text-primary" />
-                    <CardTitle className="text-lg font-medium">Influencing Factors</CardTitle>
+                    <CardTitle className="text-lg font-medium">{t('market.result.factors')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <p className="text-muted-foreground">{result.factors}</p>
