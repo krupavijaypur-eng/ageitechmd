@@ -44,13 +44,10 @@ export function MainNav() {
                 <SidebarMenuButton
                   asChild
                   isActive={isActive}
-                  tooltip={{
-                    children: link.name,
-                  }}
+                  tooltip={link.name}
                 >
                   <Link href={link.href}>
                     <link.icon className="h-5 w-5" />
-                    <span>{link.name}</span>
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -58,7 +55,7 @@ export function MainNav() {
           })}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="mt-auto">
         <Separator className="my-2" />
         <p className="px-4 text-xs text-muted-foreground">
           Powered by GenAI

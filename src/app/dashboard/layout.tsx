@@ -6,22 +6,22 @@ import { UserNav } from "@/components/user-nav";
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
-      <div className="relative min-h-screen md:flex">
-        <Sidebar>
-          <MainNav />
-        </Sidebar>
-        <div className="flex flex-col w-full">
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-background px-4 sm:px-6">
-            <SidebarTrigger className="md:hidden" />
-            <div className="flex w-full items-center justify-end">
-              <UserNav />
+        <div className="flex min-h-screen w-full flex-col bg-muted/40">
+            <Sidebar>
+                <MainNav />
+            </Sidebar>
+            <div className="flex flex-col sm:gap-4 sm:py-4 sm:pl-14">
+                <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+                    <SidebarTrigger className="sm:hidden" />
+                    <div className="flex w-full items-center justify-end">
+                        <UserNav />
+                    </div>
+                </header>
+                <main className="flex-1 items-start gap-4 p-4 sm:px-6 sm:py-0 md:gap-8">
+                    {children}
+                </main>
             </div>
-          </header>
-          <main className="p-4 sm:p-6 lg:p-8 flex-1">
-            {children}
-          </main>
         </div>
-      </div>
     </SidebarProvider>
   );
 }

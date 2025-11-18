@@ -59,8 +59,8 @@ const prompt = ai.definePrompt({
   Farmer Name: {{{farmerName}}}
   Current Crops: {{{currentCrops}}}
   Recommended Crops: {{{recommendedCrops}}}
-  Current Annual Profit: ${{{currentProfit}}}
-  Projected Annual Profit: ${{{projectedProfit}}}
+  Current Annual Profit: {{{currentProfit}}}
+  Projected Annual Profit: {{{projectedProfit}}}
   Soil Analysis Summary: {{{soilAnalysisSummary}}}
   Market Trend Summary: {{{marketTrendSummary}}}
 
@@ -87,3 +87,4 @@ const businessProposalFlow = ai.defineFlow(
     return output!;
   }
 );
+
