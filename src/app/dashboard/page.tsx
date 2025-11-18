@@ -11,13 +11,13 @@ export default function DashboardPage() {
 
     return (
         <div className="space-y-8">
-            <div className="relative rounded-xl overflow-hidden shadow-lg h-64">
+            <Card className="relative overflow-hidden shadow-lg h-64 group">
                 {heroImage && 
                     <Image
                         src={heroImage.imageUrl}
                         alt={heroImage.description}
                         fill
-                        className="object-cover"
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
                         data-ai-hint={heroImage.imageHint}
                         priority
                     />
@@ -28,7 +28,7 @@ export default function DashboardPage() {
                         Get data-driven insights to boost your farm's productivity and profitability.
                     </p>
                 </div>
-            </div>
+            </Card>
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 <Card className="flex flex-col hover:shadow-lg transition-shadow">
