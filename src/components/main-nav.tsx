@@ -12,6 +12,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 
@@ -26,13 +27,14 @@ const links = [
 
 export function MainNav() {
   const pathname = usePathname();
+  const { state } = useSidebar();
 
   return (
     <>
       <SidebarHeader>
-        <div className="flex items-center gap-2 p-2">
+        <div className="flex items-center gap-2 p-2 justify-center">
             <Bot className="h-8 w-8 text-primary" />
-            <span className="text-lg font-semibold tracking-tight">AgriTech Business Model</span>
+            {state === 'expanded' && <span className="text-lg font-semibold tracking-tight">AgriTech Business Model</span>}
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -48,6 +50,7 @@ export function MainNav() {
                 >
                   <Link href={link.href}>
                     <link.icon className="h-5 w-5" />
+                    {state === 'expanded' && <span>{link.name}</span>}
                   </Link>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -57,9 +60,9 @@ export function MainNav() {
       </SidebarContent>
       <SidebarFooter className="mt-auto">
         <Separator className="my-2" />
-        <p className="px-4 text-xs text-muted-foreground">
+        {state === 'expanded' && <p className="px-4 text-xs text-muted-foreground">
           Powered by GenAI
-        </p>
+        </p>}
       </SidebarFooter>
     </>
   );
