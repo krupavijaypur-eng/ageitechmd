@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: 'CropAssist AI',
+  title: 'AgriTech Business Model',
   description: 'AI-powered insights for modern farming',
 };
 

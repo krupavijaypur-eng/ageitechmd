@@ -31,7 +31,7 @@ export function MainNav() {
       <SidebarHeader>
         <div className="flex items-center gap-2 p-2">
             <Bot className="h-8 w-8 text-primary" />
-            <span className="text-lg font-semibold tracking-tight">CropAssist AI</span>
+            <span className="text-lg font-semibold tracking-tight">AgriTech Business Model</span>
         </div>
       </SidebarHeader>
       <SidebarContent>
