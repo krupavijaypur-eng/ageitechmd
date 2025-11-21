@@ -6,8 +6,6 @@ import { firebaseConfig } from './config';
 
 // Re-export hooks and providers
 export * from './provider';
-// FirebaseClientProvider is the main entry point now
-// export * from './client-provider';
 export { useUser } from './auth/use-user';
 export { useCollection } from './firestore/use-collection';
 export { useDoc } from './firestore/use-doc';
