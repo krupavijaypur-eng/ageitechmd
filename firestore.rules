@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // USERS
+    match /users/{userId} {
+      // Anyone can create their own user profile
+      allow create: if isOwner(userId);
+      // Anyone can read any user's profile
+      allow read: if request.auth != null;
+      // Only the owner can update their own profile
+      allow update: if isOwner(userId);
+      // Users cannot delete their profiles
+      allow delete: if false;
+    }
+
+    // FARMS
+    match /farms/{farmId} {
+      // Logged-in users can create a farm, but must be the owner
+      allow create: if request.auth != null && isOwner(request.resource.data.ownerId);
+      // Only the owner can read their farm data
+      allow get, list: if request.auth != null && isOwner(get(/databases/$(database)/documents/farms/$(farmId)).data.ownerId);
+      // Only the owner can update their farm data
+      allow update: if request.auth != null && isOwner(get(/databases/$(database)/documents/farms/$(farmId)).data.ownerId);
+      // Only the owner can delete their farm data
+      allow delete: if request.auth != null && isOwner(get(/databases/$(database)/documents/farms/$(farmId)).data.ownerId);
+
+      // FIELDS
+      match /fields/{fieldId} {
+        // Only the owner of the parent farm can manage fields
+        allow read, write: if request.auth != null && isOwner(get(/databases/$(database)/documents/farms/$(farmId)).data.ownerId);
+      }
+
+      // HARVESTS
+      match /harvests/{harvestId} {
+        // Only the owner of the parent farm can manage harvests
+        allow read, write: if request.auth != null && isOwner(get(/databases/$(database)/documents/farms/$(farmId)).data.ownerId);
+      }
+    }
+  }
+}

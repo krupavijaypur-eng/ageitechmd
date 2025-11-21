@@ -13,26 +13,36 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useTranslation } from "@/hooks/use-translation.tsx";
+import { useUser } from "@/firebase";
 
 export function UserNav() {
   const { t } = useTranslation();
+  const { user, status, error } = useUser();
+
+  if (status === 'loading') {
+    return <Button variant="ghost" className="relative h-9 w-9 rounded-full">...</Button>
+  }
+  
+  if (status === 'unauthenticated') {
+    return <Button variant="outline">Sign In</Button>
+  }
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-9 w-9 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src="https://picsum.photos/seed/user/40/40" alt="@farmer" data-ai-hint="profile picture"/>
-            <AvatarFallback>F</AvatarFallback>
+            <AvatarImage src={user?.photoURL || "https://picsum.photos/seed/user/40/40"} alt={user?.displayName || "User"} data-ai-hint="profile picture"/>
+            <AvatarFallback>{user?.displayName?.charAt(0) || user?.email?.charAt(0) || 'U'}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">Farmer John</p>
+            <p className="text-sm font-medium leading-none">{user?.displayName || 'Anonymous User'}</p>
             <p className="text-xs leading-none text-muted-foreground">
-              farmer.john@example.com
+              {user?.email || 'No email provided'}
             </p>
           </div>
         </DropdownMenuLabel>

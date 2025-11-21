@@ -1,6 +1,6 @@
 
 {
-  "appName": "AgriTech Business Model",
+  "appName": "AgriTech AI",
   "poweredBy": "Powered by Generative AI",
   "nav": {
     "dashboard": "Dashboard",
@@ -179,6 +179,8 @@
     "editDetails": "Edit Farm Details",
     "fields": {
       "title": "Fields",
+      "addField": "Add Field",
+      "noFields": "No fields added yet. Click 'Add Field' to get started.",
       "name": "Field Name",
       "size": "Size (acres)",
       "currentCrop": "Current Crop",
@@ -186,11 +188,14 @@
       "statuses": {
         "growing": "Growing",
         "harvested": "Harvested",
-        "planting": "Planting"
+        "planting": "Planting",
+        "fallow": "Fallow"
       }
     },
     "harvest": {
       "title": "Harvest History",
+      "addHarvest": "Add Harvest Record",
+      "noHarvests": "No harvest records yet. Click 'Add Harvest Record' to get started.",
       "crop": "Crop",
       "quantity": "Quantity",
       "date": "Harvest Date",

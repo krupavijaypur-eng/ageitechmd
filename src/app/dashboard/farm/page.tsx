@@ -1,132 +1,307 @@
 
-"use client";
+'use client';
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Tractor } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { useTranslation } from "@/hooks/use-translation.tsx";
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from '@/components/ui/card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Tractor, PlusCircle } from 'lucide-react';
+import { useTranslation } from '@/hooks/use-translation.tsx';
+import { useUser } from '@/firebase';
+import { useMemo, useState } from 'react';
+import {
+  collection,
+  query,
+  where,
+  type DocumentData,
+} from 'firebase/firestore';
+import { useCollection, useFirestore } from '@/firebase';
+import { FarmDialog } from '@/app/dashboard/farm/farm-dialog';
+import { FieldDialog } from '@/app/dashboard/farm/field-dialog';
+import { HarvestDialog } from './harvest-dialog';
 
-const farmData = {
-    name: "Sunny Meadows Farm",
-    owner: "Farmer John",
-    location: "Central Valley, California",
-    size: 150, // in acres
+export type Farm = {
+  id: string;
+  name: string;
+  owner: string;
+  location: string;
+  size: number;
 };
 
-const fields = [
-    { id: 'F001', name: 'North Field', size: 50, crop: 'Tomatoes', status: 'Growing' },
-    { id: 'F002', name: 'West Field', size: 40, crop: 'Lettuce', status: 'Harvested' },
-    { id: 'F003', name: 'East Field', size: 60, crop: 'Corn', status: 'Planting' },
-];
+export type Field = {
+  id: string;
+  name: string;
+  size: number;
+  crop: string;
+  status: string;
+};
 
-const harvests = [
-    { id: 'H001', crop: 'Lettuce', quantity: 800, unit: 'crates', date: '2024-06-15', quality: 'A-Grade' },
-    { id: 'H002', crop: 'Wheat', quantity: 20, unit: 'tons', date: '2023-11-20', quality: 'B-Grade' },
-    { id: 'H003', crop: 'Soybeans', quantity: 25, unit: 'tons', date: '2023-10-05', quality: 'A-Grade' },
-];
-
+export type Harvest = {
+  id: string;
+  crop: string;
+  quantity: number;
+  unit: string;
+  date: string;
+  quality: string;
+};
 
 export default function FarmPage() {
   const { t } = useTranslation();
+  const { user, status } = useUser();
+  const firestore = useFirestore();
+
+  const [isFarmDialogOpen, setFarmDialogOpen] = useState(false);
+  const [isFieldDialogOpen, setFieldDialogOpen] = useState(false);
+  const [isHarvestDialogOpen, setHarvestDialogOpen] = useState(false);
+
+  const [selectedField, setSelectedField] = useState<Field | undefined>();
+  const [selectedHarvest, setSelectedHarvest] = useState<Harvest | undefined>();
+
+  const farmsQuery = useMemo(() => {
+    if (!user || !firestore) return null;
+    return query(collection(firestore, 'farms'), where('ownerId', '==', user.uid));
+  }, [user, firestore]);
+
+  const { data: farms, loading: loadingFarms } = useCollection(farmsQuery);
+  const farm: Farm | null = farms && farms.length > 0 ? { id: farms[0].id, ...farms[0] } as Farm : null;
+
+
+  const fieldsQuery = useMemo(() => {
+    if (!farm || !firestore) return null;
+    return collection(firestore, `farms/${farm.id}/fields`);
+  }, [farm, firestore]);
+
+  const { data: fields, loading: loadingFields } = useCollection(fieldsQuery);
+
+  const harvestsQuery = useMemo(() => {
+    if (!farm || !firestore) return null;
+    return collection(firestore, `farms/${farm.id}/harvests`);
+  }, [farm, firestore]);
+
+  const { data: harvests, loading: loadingHarvests } = useCollection(harvestsQuery);
+
+  const handleEditFarm = () => {
+    setFarmDialogOpen(true);
+  };
+
+  const handleAddNewField = () => {
+    setSelectedField(undefined);
+    setFieldDialogOpen(true);
+  };
+
+  const handleEditField = (field: DocumentData) => {
+    setSelectedField(field as Field);
+    setFieldDialogOpen(true);
+  };
+  
+  const handleAddNewHarvest = () => {
+    setSelectedHarvest(undefined);
+    setHarvestDialogOpen(true);
+  };
+  
+  const handleEditHarvest = (harvest: DocumentData) => {
+    setSelectedHarvest(harvest as Harvest);
+    setHarvestDialogOpen(true);
+  };
+
+
+  if (status === 'loading' || loadingFarms) {
+    return <div>Loading...</div>;
+  }
+  
+  if (status === 'unauthenticated') {
+    return <div>Please sign in to view your farm.</div>
+  }
+
+  if (!farm && !loadingFarms) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full text-center space-y-4">
+        <Tractor className="w-16 h-16 text-muted-foreground" />
+        <h2 className="text-2xl font-semibold">Welcome to Your Farm Dashboard</h2>
+        <p className="text-muted-foreground">You haven't set up your farm yet. Get started by adding your farm details.</p>
+        <Button onClick={() => setFarmDialogOpen(true)}>
+          <PlusCircle className="mr-2 h-4 w-4" /> Add Your Farm
+        </Button>
+        <FarmDialog
+            isOpen={isFarmDialogOpen}
+            setIsOpen={setFarmDialogOpen}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
+      <FarmDialog
+        isOpen={isFarmDialogOpen}
+        setIsOpen={setFarmDialogOpen}
+        farm={farm}
+      />
+      {farm && (
+        <FieldDialog
+          isOpen={isFieldDialogOpen}
+          setIsOpen={setFieldDialogOpen}
+          farmId={farm.id}
+          field={selectedField}
+        />
+      )}
+      {farm && (
+        <HarvestDialog
+            isOpen={isHarvestDialogOpen}
+            setIsOpen={setHarvestDialogOpen}
+            farmId={farm.id}
+            harvest={selectedHarvest}
+        />
+       )}
+
       <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Tractor className="text-primary h-6 w-6" /> {t('farm.title')}</CardTitle>
-          <CardDescription>
-            {t('farm.description')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-            <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm p-4 border rounded-lg bg-muted/50">
-                <div>
-                    <p className="text-muted-foreground">{t('farm.farmName')}</p>
-                    <p className="font-medium">{farmData.name}</p>
-                </div>
-                 <div>
-                    <p className="text-muted-foreground">{t('farm.owner')}</p>
-                    <p className="font-medium">{farmData.owner}</p>
-                </div>
-                 <div>
-                    <p className="text-muted-foreground">{t('farm.location')}</p>
-                    <p className="font-medium">{farmData.location}</p>
-                </div>
-                 <div>
-                    <p className="text-muted-foreground">{t('farm.totalSize')}</p>
-                    <p className="font-medium">{farmData.size} acres</p>
-                </div>
+        <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+                <CardTitle className="flex items-center gap-2">
+                    <Tractor className="text-primary h-6 w-6" /> {t('farm.title')}
+                </CardTitle>
+                <CardDescription>{t('farm.description')}</CardDescription>
             </div>
-            <div className="flex justify-end mt-4">
-                <Button>{t('farm.editDetails')}</Button>
-            </div>
-        </CardContent>
-      </Card>
-      
-      <Card>
-        <CardHeader>
-            <CardTitle>{t('farm.fields.title')}</CardTitle>
+            <Button onClick={handleEditFarm}>{t('farm.editDetails')}</Button>
         </CardHeader>
+
         <CardContent>
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>{t('farm.fields.name')}</TableHead>
-                        <TableHead>{t('farm.fields.size')}</TableHead>
-                        <TableHead>{t('farm.fields.currentCrop')}</TableHead>
-                        <TableHead className="text-right">{t('farm.fields.status')}</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {fields.map((field) => (
-                        <TableRow key={field.id}>
-                            <TableCell className="font-medium">{field.name}</TableCell>
-                            <TableCell>{field.size}</TableCell>
-                            <TableCell>{field.crop}</TableCell>
-                            <TableCell className="text-right">
-                                <Badge 
-                                    variant={field.status === 'Harvested' ? 'secondary' : field.status === 'Growing' ? 'default' : 'outline'}
-                                    className={field.status === 'Growing' ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300' : ''}
-                                >
-                                    {t(`farm.fields.statuses.${field.status.toLowerCase()}`)}
-                                </Badge>
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm p-4 border rounded-lg bg-muted/50">
+            <div>
+              <p className="text-muted-foreground">{t('farm.farmName')}</p>
+              <p className="font-medium">{farm?.name}</p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">{t('farm.owner')}</p>
+              <p className="font-medium">{farm?.owner}</p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">{t('farm.location')}</p>
+              <p className="font-medium">{farm?.location}</p>
+            </div>
+            <div>
+              <p className="text-muted-foreground">{t('farm.totalSize')}</p>
+              <p className="font-medium">{farm?.size} acres</p>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader>
-            <CardTitle>{t('farm.harvest.title')}</CardTitle>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>{t('farm.fields.title')}</CardTitle>
+          <Button variant="outline" size="sm" onClick={handleAddNewField}>
+             <PlusCircle className="mr-2 h-4 w-4" /> {t('farm.fields.addField')}
+          </Button>
         </CardHeader>
         <CardContent>
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>{t('farm.harvest.crop')}</TableHead>
-                        <TableHead>{t('farm.harvest.quantity')}</TableHead>
-                        <TableHead>{t('farm.harvest.date')}</TableHead>
-                        <TableHead className="text-right">{t('farm.harvest.quality')}</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {harvests.map((harvest) => (
-                        <TableRow key={harvest.id}>
-                            <TableCell className="font-medium">{harvest.crop}</TableCell>
-                            <TableCell>{harvest.quantity} {harvest.unit}</TableCell>
-                            <TableCell>{harvest.date}</TableCell>
-                            <TableCell className="text-right">
-                                <Badge variant={harvest.quality === 'A-Grade' ? 'default' : 'outline'}>{harvest.quality}</Badge>
-                            </TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('farm.fields.name')}</TableHead>
+                <TableHead>{t('farm.fields.size')}</TableHead>
+                <TableHead>{t('farm.fields.currentCrop')}</TableHead>
+                <TableHead>{t('farm.fields.status')}</TableHead>
+                <TableHead><span className="sr-only">Edit</span></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loadingFields ? (
+                <TableRow><TableCell colSpan={5}>Loading...</TableCell></TableRow>
+              ) : fields && fields.length > 0 ? (
+                fields.map((field) => (
+                  <TableRow key={field.id} onClick={() => handleEditField(field)} className="cursor-pointer">
+                    <TableCell className="font-medium">{field.name}</TableCell>
+                    <TableCell>{field.size}</TableCell>
+                    <TableCell>{field.crop}</TableCell>
+                    <TableCell>
+                      <Badge
+                        variant={
+                          field.status === 'Harvested'
+                            ? 'secondary'
+                            : field.status === 'Growing'
+                            ? 'default'
+                            : 'outline'
+                        }
+                        className={
+                          field.status === 'Growing'
+                            ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300'
+                            : ''
+                        }
+                      >
+                        {t(`farm.fields.statuses.${field.status.toLowerCase()}`)}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                        <Button variant="ghost" size="sm">Edit</Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow><TableCell colSpan={5} className="text-center">{t('farm.fields.noFields')}</TableCell></TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>{t('farm.harvest.title')}</CardTitle>
+          <Button variant="outline" size="sm" onClick={handleAddNewHarvest}>
+            <PlusCircle className="mr-2 h-4 w-4" /> {t('farm.harvest.addHarvest')}
+          </Button>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>{t('farm.harvest.crop')}</TableHead>
+                <TableHead>{t('farm.harvest.quantity')}</TableHead>
+                <TableHead>{t('farm.harvest.date')}</TableHead>
+                <TableHead>{t('farm.harvest.quality')}</TableHead>
+                <TableHead><span className="sr-only">Edit</span></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {loadingHarvests ? (
+                <TableRow><TableCell colSpan={5}>Loading...</TableCell></TableRow>
+              ) : harvests && harvests.length > 0 ? (
+                harvests.map((harvest) => (
+                  <TableRow key={harvest.id} onClick={() => handleEditHarvest(harvest)} className="cursor-pointer">
+                    <TableCell className="font-medium">{harvest.crop}</TableCell>
+                    <TableCell>
+                      {harvest.quantity} {harvest.unit}
+                    </TableCell>
+                    <TableCell>{new Date(harvest.date).toLocaleDateString()}</TableCell>
+                    <TableCell>
+                      <Badge variant={harvest.quality === 'A-Grade' ? 'default' : 'outline'}>
+                        {harvest.quality}
+                      </Badge>
+                    </TableCell>
+                     <TableCell className="text-right">
+                        <Button variant="ghost" size="sm">Edit</Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow><TableCell colSpan={5} className="text-center">{t('farm.harvest.noHarvests')}</TableCell></TableRow>
+              )}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
     </div>

@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "Farm": {
+      "title": "Farm",
+      "description": "Represents a user's farm.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the farm."
+        },
+        "owner": {
+          "type": "string",
+          "description": "The name of the farm owner."
+        },
+        "location": {
+          "type": "string",
+          "description": "The geographical location of the farm."
+        },
+        "size": {
+          "type": "number",
+          "description": "The size of the farm in acres."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "The UID of the user who owns this farm."
+        }
+      },
+      "required": ["name", "owner", "location", "size", "ownerId"]
+    },
+    "Field": {
+      "title": "Field",
+      "description": "Represents a single field within a farm.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name of the field."
+        },
+        "size": {
+          "type": "number",
+          "description": "The size of the field in acres."
+        },
+        "crop": {
+          "type": "string",
+          "description": "The crop currently planted in the field."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the crop in the field.",
+          "enum": ["Growing", "Harvested", "Planting", "Fallow"]
+        }
+      },
+      "required": ["name", "size", "crop", "status"]
+    },
+    "Harvest": {
+      "title": "Harvest",
+      "description": "Represents a record of a crop harvest.",
+      "type": "object",
+      "properties": {
+        "crop": {
+          "type": "string",
+          "description": "The name of the harvested crop."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "The quantity of the harvest."
+        },
+        "unit": {
+          "type": "string",
+          "description": "The unit of measurement for the quantity (e.g., crates, tons)."
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The date of the harvest."
+        },
+        "quality": {
+          "type": "string",
+          "description": "The quality grade of the harvest."
+        }
+      },
+      "required": ["crop", "quantity", "unit", "date", "quality"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Represents a user's profile information.",
+      "type": "object",
+      "properties": {
+        "displayName": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        }
+      }
+    }
+  },
+  "auth": {
+    "providers": ["anonymous"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Stores public profile information for each user."
+    },
+    "/farms/{farmId}": {
+      "schema": {
+        "$ref": "#/entities/Farm"
+      },
+      "description": "Stores information about a user's farm."
+    },
+    "/farms/{farmId}/fields/{fieldId}": {
+      "schema": {
+        "$ref": "#/entities/Field"
+      },
+      "description": "Stores the fields belonging to a specific farm."
+    },
+    "/farms/{farmId}/harvests/{harvestId}": {
+      "schema": {
+        "$ref": "#/entities/Harvest"
+      },
+      "description": "Stores the harvest records for a specific farm."
+    }
+  }
+}
