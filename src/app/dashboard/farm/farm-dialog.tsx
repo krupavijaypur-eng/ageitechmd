@@ -22,7 +22,7 @@ import { Input } from '@/components/ui/input';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useFirestore, useUser } from '@/firebase';
+import { useFirestore } from '@/firebase';
 import { doc, setDoc, serverTimestamp, addDoc, collection } from 'firebase/firestore';
 import { type Farm } from './page';
 import { useToast } from '@/hooks/use-toast';
@@ -42,21 +42,20 @@ type FarmDialogProps = {
 
 export function FarmDialog({ isOpen, setIsOpen, farm }: FarmDialogProps) {
   const firestore = useFirestore();
-  const { user } = useUser();
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     values: {
         name: farm?.name || '',
-        owner: farm?.owner || user?.displayName || '',
+        owner: farm?.owner || '',
         location: farm?.location || '',
         size: farm?.size || 0,
     }
   });
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (!firestore || !user) return;
+    if (!firestore) return;
 
     try {
       if (farm) {
@@ -66,7 +65,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm }: FarmDialogProps) {
         toast({ title: 'Farm Updated', description: 'Your farm details have been successfully updated.' });
       } else {
         // Create new farm
-        const farmData = { ...values, ownerId: user.uid, createdAt: serverTimestamp() };
+        const farmData = { ...values, createdAt: serverTimestamp() };
         await addDoc(collection(firestore, 'farms'), farmData);
         toast({ title: 'Farm Created', description: 'Your farm has been successfully created.' });
       }

@@ -20,12 +20,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tractor, PlusCircle } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation.tsx';
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { useState } from 'react';
 import {
   collection,
   query,
-  where,
   type DocumentData,
 } from 'firebase/firestore';
 import { FarmDialog } from '@/app/dashboard/farm/farm-dialog';
@@ -38,7 +37,6 @@ export type Farm = {
   owner: string;
   location: string;
   size: number;
-  ownerId: string;
 };
 
 export type Field = {
@@ -60,7 +58,6 @@ export type Harvest = {
 
 export default function FarmPage() {
   const { t } = useTranslation();
-  const { user, status } = useUser();
   const firestore = useFirestore();
 
   const [isFarmDialogOpen, setFarmDialogOpen] = useState(false);
@@ -71,9 +68,9 @@ export default function FarmPage() {
   const [selectedHarvest, setSelectedHarvest] = useState<Harvest | undefined>();
 
   const farmsQuery = useMemoFirebase(() => {
-    if (!user || !firestore) return null;
-    return query(collection(firestore, 'farms'), where('ownerId', '==', user.uid));
-  }, [user, firestore]);
+    if (!firestore) return null;
+    return query(collection(firestore, 'farms'));
+  }, [firestore]);
 
   const { data: farms, loading: loadingFarms } = useCollection(farmsQuery);
   const farm: Farm | null = farms && farms.length > 0 ? { id: farms[0].id, ...farms[0] } as Farm : null;
@@ -118,12 +115,8 @@ export default function FarmPage() {
   };
 
 
-  if (status === 'loading' || loadingFarms) {
+  if (loadingFarms) {
     return <div>Loading...</div>;
-  }
-  
-  if (status === 'unauthenticated') {
-    return <div>Please sign in to view your farm.</div>
   }
 
   if (!farm && !loadingFarms) {

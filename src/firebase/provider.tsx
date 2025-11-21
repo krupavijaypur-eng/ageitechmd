@@ -4,9 +4,8 @@
 import { createContext, useContext, type ReactNode, useState, useEffect } from 'react';
 import { type FirebaseApp } from 'firebase/app';
 import { type Auth } from 'firebase/auth';
-import { type Firestore, doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { initializeFirebase, useMemoFirebase } from './index';
-import { useUser } from './auth/use-user';
+import { type Firestore } from 'firebase/firestore';
+import { initializeFirebase } from './index';
 
 type FirebaseContextValue = {
   app: FirebaseApp | null;
@@ -20,32 +19,6 @@ const FirebaseContext = createContext<FirebaseContextValue>({
   firestore: null,
 });
 
-function UserProfileUpdater() {
-    const { user, status } = useUser();
-    const firestore = useFirestore();
-
-    const userRef = useMemoFirebase(() => {
-        if (!firestore || !user) return null;
-        return doc(firestore, 'users', user.uid);
-    }, [firestore, user]);
-
-    useEffect(() => {
-        if (status === 'authenticated' && userRef) {
-            const userProfile = {
-                displayName: user.displayName,
-                email: user.email,
-                photoURL: user.photoURL,
-                lastLogin: serverTimestamp(),
-            };
-            setDoc(userRef, userProfile, { merge: true }).catch(err => {
-                console.error("Error updating user profile:", err);
-            });
-        }
-    }, [user, status, userRef]);
-
-    return null;
-}
-
 export function FirebaseProvider({ children }: { children: ReactNode }) {
   const [firebase, setFirebase] = useState<FirebaseContextValue>({
     app: null,
@@ -55,8 +28,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const { app, auth, firestore } = initializeFirebase();
-    // This check is important to avoid setting state on server render
-    if(app) {
+    if (app) {
         setFirebase({ app, auth, firestore });
     }
   }, []);
@@ -71,7 +43,6 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
 
   return (
     <FirebaseContext.Provider value={firebase}>
-      <UserProfileUpdater />
       {children}
     </FirebaseContext.Provider>
   );
