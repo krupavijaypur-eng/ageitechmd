@@ -47,21 +47,21 @@ function UserProfileUpdater() {
 }
 
 export function FirebaseProvider({ children }: { children: ReactNode }) {
-  const [firebase, setFirebase] = useState<{
-    app: FirebaseApp;
-    auth: Auth;
-    firestore: Firestore;
-  } | null>(null);
+  const [firebase, setFirebase] = useState<FirebaseContextValue>({
+    app: null,
+    auth: null,
+    firestore: null,
+  });
 
   useEffect(() => {
-    const firebaseInstances = initializeFirebase();
+    const { app, auth, firestore } = initializeFirebase();
     // This check is important to avoid setting state on server render
-    if(firebaseInstances.app) {
-        setFirebase(firebaseInstances as any);
+    if(app) {
+        setFirebase({ app, auth, firestore });
     }
   }, []);
 
-  if (!firebase) {
+  if (!firebase.app) {
     return (
         <div className="flex h-screen w-screen items-center justify-center">
             <div className="text-lg font-medium text-muted-foreground">Initializing Firebase...</div>
@@ -70,7 +70,7 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <FirebaseContext.Provider value={{ app: firebase.app, auth: firebase.auth, firestore: firebase.firestore }}>
+    <FirebaseContext.Provider value={firebase}>
       <UserProfileUpdater />
       {children}
     </FirebaseContext.Provider>

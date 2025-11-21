@@ -3,11 +3,11 @@
 
 import { useEffect, useState } from 'react';
 import { GoogleAuthProvider, signInWithRedirect, getRedirectResult } from 'firebase/auth';
-import { useAuth, useUser, FirebaseProvider } from '@/firebase';
+import { useAuth, useUser } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import { Loader2, Bot } from 'lucide-react';
-import { useTranslation, I18nProvider } from '@/hooks/use-translation.tsx';
+import { useTranslation } from '@/hooks/use-translation';
 
 function GoogleIcon() {
     return (
@@ -21,28 +21,17 @@ function GoogleIcon() {
 }
 
 export default function LoginPage() {
-    return (
-        <I18nProvider>
-            <FirebaseProvider>
-                <LoginPageContent />
-            </FirebaseProvider>
-        </I18nProvider>
-    );
-}
-
-function LoginPageContent() {
     const auth = useAuth();
     const { user, status } = useUser();
     const router = useRouter();
     const { t } = useTranslation();
-    const [isSigningIn, setIsSigningIn] = useState(true); // Start with true to handle redirect check
+    const [isSigningIn, setIsSigningIn] = useState(true);
 
     useEffect(() => {
         if (status === 'authenticated') {
             router.push('/dashboard');
         }
         if (status === 'unauthenticated') {
-            // Once we know the user is not logged in, we can allow sign-in attempts.
             setIsSigningIn(false);
         }
     }, [status, router]);
@@ -55,10 +44,6 @@ function LoginPageContent() {
                     console.error("Error getting redirect result:", error);
                 })
                 .finally(() => {
-                    // This will run regardless of whether there was a redirect or not.
-                    // If there was a redirect, the useUser status will change to 'authenticated'
-                    // and the other effect will redirect to dashboard.
-                    // If not, we are ready for a user to click sign-in.
                     setIsSigningIn(false);
                 });
         }
@@ -95,7 +80,6 @@ function LoginPageContent() {
         );
     }
 
-
     return (
         <div className="flex h-screen w-screen items-center justify-center bg-muted/40">
             <div className="flex flex-col items-center space-y-6 p-4">
@@ -120,22 +104,19 @@ function LoginPageContent() {
     );
 }
 
-
-// Minimal layout for login page
+// Minimal layout components for login page
 function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
     return <div className={`rounded-lg border bg-card text-card-foreground shadow-sm ${className}`} {...props} />;
 }
 function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
     return <div className={`flex flex-col space-y-1.5 p-6 ${className}`} {...props} />;
 }
-function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
     return <h2 className={`text-2xl font-semibold leading-none tracking-tight ${className}`} {...props} />;
 }
-function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
+function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
     return <p className={`text-sm text-muted-foreground ${className}`} {...props} />;
 }
 function CardContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
     return <div className={`p-6 pt-0 ${className}`} {...props} />;
 }
-
-    
