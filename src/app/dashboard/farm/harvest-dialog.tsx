@@ -42,7 +42,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 const formSchema = z.object({
   crop: z.string().min(2, 'Crop name is required.'),
@@ -68,14 +68,37 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    values: {
-        crop: harvest?.crop || '',
-        quantity: harvest?.quantity || 0,
-        unit: harvest?.unit || 'crates',
-        date: harvest ? new Date(harvest.date) : new Date(),
-        quality: harvest?.quality || 'A-Grade',
+    defaultValues: {
+        crop: '',
+        quantity: 0,
+        unit: 'crates',
+        date: new Date(),
+        quality: 'A-Grade',
     }
   });
+
+  useEffect(() => {
+    if (isOpen) {
+        if (harvest) {
+            form.reset({
+                crop: harvest.crop || '',
+                quantity: harvest.quantity || 0,
+                unit: harvest.unit || 'crates',
+                date: harvest.date ? new Date(harvest.date) : new Date(),
+                quality: harvest.quality || 'A-Grade',
+            });
+        } else {
+            form.reset({
+                crop: '',
+                quantity: 0,
+                unit: 'crates',
+                date: new Date(),
+                quality: 'A-Grade',
+            });
+        }
+    }
+  }, [harvest, form, isOpen]);
+
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (!firestore || !farmId) return;

@@ -26,6 +26,7 @@ import { useFirestore } from '@/firebase';
 import { doc, setDoc, serverTimestamp, addDoc, collection } from 'firebase/firestore';
 import { type Farm } from './page';
 import { useToast } from '@/hooks/use-toast';
+import { useEffect } from 'react';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Farm name must be at least 2 characters.'),
@@ -46,13 +47,32 @@ export function FarmDialog({ isOpen, setIsOpen, farm }: FarmDialogProps) {
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    values: {
-        name: farm?.name || '',
-        owner: farm?.owner || '',
-        location: farm?.location || '',
-        size: farm?.size || 0,
+    defaultValues: {
+        name: '',
+        owner: '',
+        location: '',
+        size: 0,
     }
   });
+
+  useEffect(() => {
+    if (farm) {
+      form.reset({
+        name: farm.name || '',
+        owner: farm.owner || '',
+        location: farm.location || '',
+        size: farm.size || 0,
+      });
+    } else {
+        form.reset({
+            name: '',
+            owner: '',
+            location: '',
+            size: 0,
+        })
+    }
+  }, [farm, form, isOpen]);
+
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (!firestore) return;
@@ -70,7 +90,6 @@ export function FarmDialog({ isOpen, setIsOpen, farm }: FarmDialogProps) {
         toast({ title: 'Farm Created', description: 'Your farm has been successfully created.' });
       }
       setIsOpen(false);
-      form.reset();
     } catch (error) {
       console.error('Error saving farm details: ', error);
       toast({ variant: 'destructive', title: 'Error', description: 'Could not save farm details.' });

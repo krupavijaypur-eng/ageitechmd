@@ -39,7 +39,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 
 const formSchema = z.object({
@@ -63,13 +63,32 @@ export function FieldDialog({ isOpen, setIsOpen, farmId, field }: FieldDialogPro
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    values: {
-        name: field?.name || '',
-        size: field?.size || 0,
-        crop: field?.crop || '',
-        status: field?.status as any || 'Fallow',
+    defaultValues: {
+      name: '',
+      size: 0,
+      crop: '',
+      status: 'Fallow',
     }
   });
+
+  useEffect(() => {
+    if (field) {
+      form.reset({
+        name: field.name || '',
+        size: field.size || 0,
+        crop: field.crop || '',
+        status: field.status as any || 'Fallow',
+      });
+    } else {
+        form.reset({
+            name: '',
+            size: 0,
+            crop: '',
+            status: 'Fallow',
+        })
+    }
+  }, [field, form, isOpen]);
+
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (!firestore || !farmId) return;
