@@ -19,7 +19,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tractor, PlusCircle } from 'lucide-react';
-import { useTranslation } from '@/hooks/use-translation.tsx';
+import { useTranslation } from '@/hooks/use-translation';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { useState } from 'react';
 import {
@@ -64,8 +64,8 @@ export default function FarmPage() {
   const [isFieldDialogOpen, setFieldDialogOpen] = useState(false);
   const [isHarvestDialogOpen, setHarvestDialogOpen] = useState(false);
 
-  const [selectedField, setSelectedField] = useState<Field | undefined>();
-  const [selectedHarvest, setSelectedHarvest] = useState<Harvest | undefined>();
+  const [selectedField, setSelectedField] = useState<Field | null>(null);
+  const [selectedHarvest, setSelectedHarvest] = useState<Harvest | null>(null);
 
   const farmsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -95,7 +95,7 @@ export default function FarmPage() {
   };
 
   const handleAddNewField = () => {
-    setSelectedField(undefined);
+    setSelectedField(null);
     setFieldDialogOpen(true);
   };
 
@@ -105,7 +105,7 @@ export default function FarmPage() {
   };
   
   const handleAddNewHarvest = () => {
-    setSelectedHarvest(undefined);
+    setSelectedHarvest(null);
     setHarvestDialogOpen(true);
   };
   
