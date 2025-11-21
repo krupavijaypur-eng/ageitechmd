@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { GoogleAuthProvider, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import { useAuth, useUser, FirebaseProvider } from '@/firebase';
 import { Button } from '@/components/ui/button';
@@ -26,21 +26,33 @@ function LoginPageContent() {
     const { user, status } = useUser();
     const router = useRouter();
     const { t } = useTranslation();
+    const [isSigningIn, setIsSigningIn] = useState(false);
 
     useEffect(() => {
         if (status === 'authenticated') {
             router.push('/dashboard');
+            return;
         }
-    }, [status, router]);
+
+        if (auth && status !== 'loading') {
+            getRedirectResult(auth).catch((error) => {
+                // Handle errors here if necessary
+                console.error("Error getting redirect result:", error);
+            });
+        }
+    }, [status, router, auth]);
 
     const handleSignIn = async () => {
         if (auth) {
+            setIsSigningIn(true);
             const provider = new GoogleAuthProvider();
             await signInWithRedirect(auth, provider);
+        } else {
+            console.error("Auth not ready");
         }
     };
 
-    if (status === 'loading' || status === 'authenticated') {
+    if (status === 'loading' || status === 'authenticated' || isSigningIn) {
         return (
             <div className="flex h-screen w-screen items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -50,20 +62,20 @@ function LoginPageContent() {
 
     return (
         <div className="flex h-screen w-screen items-center justify-center bg-muted/40">
-            <div className="flex flex-col items-center space-y-6">
+            <div className="flex flex-col items-center space-y-6 p-4">
                 <div className="flex items-center gap-2">
                     <Bot className="h-10 w-10 text-primary" />
                     <span className="text-2xl font-semibold tracking-tight">{t('appName')}</span>
                 </div>
                 <Card className="w-full max-w-sm">
                     <CardHeader>
-                        <CardTitle>Welcome Back</CardTitle>
-                        <CardDescription>Sign in to continue to your dashboard.</CardDescription>
+                        <CardTitle>{t('login.title')}</CardTitle>
+                        <CardDescription>{t('login.description')}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Button onClick={handleSignIn} className="w-full">
+                        <Button onClick={handleSignIn} className="w-full" disabled={!auth}>
                             <GoogleIcon />
-                            <span>Sign in with Google</span>
+                            <span>{t('login.button')}</span>
                         </Button>
                     </CardContent>
                 </Card>

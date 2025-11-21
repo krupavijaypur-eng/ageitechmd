@@ -1,7 +1,12 @@
 
 {
-  "appName": "AgriTech AI",
+  "appName": "CropAssist AI",
   "poweredBy": "Powered by Generative AI",
+  "login": {
+    "title": "Welcome Back",
+    "description": "Sign in to continue to your dashboard.",
+    "button": "Sign in with Google"
+  },
   "nav": {
     "dashboard": "Dashboard",
     "recommendations": "Recommendations",
@@ -23,7 +28,7 @@
     }
   },
   "dashboard": {
-    "welcome": "Welcome to AgriTech",
+    "welcome": "Welcome to CropAssist AI",
     "description": "Your AI-powered assistant for modern farming. Get data-driven insights to boost your farm's productivity and profitability.",
     "goTo": "Go to",
     "features": {
