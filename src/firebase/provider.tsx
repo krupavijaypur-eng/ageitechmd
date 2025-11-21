@@ -5,7 +5,7 @@ import { createContext, useContext, type ReactNode, useState, useEffect } from '
 import { type FirebaseApp } from 'firebase/app';
 import { type Auth } from 'firebase/auth';
 import { type Firestore, doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { initializeFirebase } from './index';
+import { initializeFirebase, useMemoFirebase } from './index';
 import { useUser } from './auth/use-user';
 
 type FirebaseContextValue = {
@@ -24,9 +24,13 @@ function UserProfileUpdater() {
     const { user, status } = useUser();
     const firestore = useFirestore();
 
+    const userRef = useMemoFirebase(() => {
+        if (!firestore || !user) return null;
+        return doc(firestore, 'users', user.uid);
+    }, [firestore, user]);
+
     useEffect(() => {
-        if (status === 'authenticated' && user && firestore) {
-            const userRef = doc(firestore, 'users', user.uid);
+        if (status === 'authenticated' && userRef) {
             const userProfile = {
                 displayName: user.displayName,
                 email: user.email,
@@ -37,7 +41,7 @@ function UserProfileUpdater() {
                 console.error("Error updating user profile:", err);
             });
         }
-    }, [user, status, firestore]);
+    }, [user, status, userRef]);
 
     return null;
 }
@@ -51,7 +55,10 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const firebaseInstances = initializeFirebase();
-    setFirebase(firebaseInstances);
+    // This check is important to avoid setting state on server render
+    if(firebaseInstances.app) {
+        setFirebase(firebaseInstances as any);
+    }
   }, []);
 
   if (!firebase) {

@@ -20,8 +20,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tractor, PlusCircle } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation.tsx';
-import { useUser, useFirestore, useCollection } from '@/firebase';
-import { useMemo, useState } from 'react';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useState } from 'react';
 import {
   collection,
   query,
@@ -70,7 +70,7 @@ export default function FarmPage() {
   const [selectedField, setSelectedField] = useState<Field | undefined>();
   const [selectedHarvest, setSelectedHarvest] = useState<Harvest | undefined>();
 
-  const farmsQuery = useMemo(() => {
+  const farmsQuery = useMemoFirebase(() => {
     if (!user || !firestore) return null;
     return query(collection(firestore, 'farms'), where('ownerId', '==', user.uid));
   }, [user, firestore]);
@@ -79,14 +79,14 @@ export default function FarmPage() {
   const farm: Farm | null = farms && farms.length > 0 ? { id: farms[0].id, ...farms[0] } as Farm : null;
 
 
-  const fieldsQuery = useMemo(() => {
+  const fieldsQuery = useMemoFirebase(() => {
     if (!farm || !firestore) return null;
     return collection(firestore, `farms/${farm.id}/fields`);
   }, [farm, firestore]);
 
   const { data: fields, loading: loadingFields } = useCollection(fieldsQuery);
 
-  const harvestsQuery = useMemo(() => {
+  const harvestsQuery = useMemoFirebase(() => {
     if (!farm || !firestore) return null;
     return collection(firestore, `farms/${farm.id}/harvests`);
   }, [farm, firestore]);
