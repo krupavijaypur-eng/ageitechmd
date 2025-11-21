@@ -49,7 +49,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm }: FarmDialogProps) {
     resolver: zodResolver(formSchema),
     values: {
         name: farm?.name || '',
-        owner: farm?.owner || '',
+        owner: farm?.owner || user?.displayName || '',
         location: farm?.location || '',
         size: farm?.size || 0,
     }
@@ -62,15 +62,16 @@ export function FarmDialog({ isOpen, setIsOpen, farm }: FarmDialogProps) {
       if (farm) {
         // Update existing farm
         const farmRef = doc(firestore, 'farms', farm.id);
-        setDoc(farmRef, values, { merge: true });
+        await setDoc(farmRef, values, { merge: true });
         toast({ title: 'Farm Updated', description: 'Your farm details have been successfully updated.' });
       } else {
         // Create new farm
         const farmData = { ...values, ownerId: user.uid, createdAt: serverTimestamp() };
-        addDoc(collection(firestore, 'farms'), farmData);
+        await addDoc(collection(firestore, 'farms'), farmData);
         toast({ title: 'Farm Created', description: 'Your farm has been successfully created.' });
       }
       setIsOpen(false);
+      form.reset();
     } catch (error) {
       console.error('Error saving farm details: ', error);
       toast({ variant: 'destructive', title: 'Error', description: 'Could not save farm details.' });

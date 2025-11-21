@@ -18,14 +18,14 @@ const FirebaseContext = createContext<FirebaseContextValue>({
   firestore: null,
 });
 
-type FirebaseProviderProps = {
+type FirebaseProviderInternalProps = {
   children: ReactNode;
   app: FirebaseApp;
   auth: Auth;
   firestore: Firestore;
 };
 
-function FirebaseProviderInternal({ children, app, auth, firestore }: FirebaseProviderProps) {
+export function FirebaseProviderInternal({ children, app, auth, firestore }: FirebaseProviderInternalProps) {
   return (
     <FirebaseContext.Provider value={{ app, auth, firestore }}>
       {children}
