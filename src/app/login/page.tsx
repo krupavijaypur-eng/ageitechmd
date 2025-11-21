@@ -31,19 +31,19 @@ function LoginPageContent() {
     useEffect(() => {
         if (status === 'authenticated') {
             router.push('/dashboard');
-            return;
         }
-
-        // This effect runs when the user is redirected back from Google
-        if (auth && status === 'unauthenticated') {
+    }, [status, router]);
+    
+    useEffect(() => {
+        // This effect handles the redirect result from Google
+        if (auth && status === 'unauthenticated' && !isSigningIn) {
             setIsSigningIn(true);
             getRedirectResult(auth)
                 .then((result) => {
-                    // If result is null, it means the user just landed on the page
-                    // not as a result of a redirect.
-                    if (result) {
-                        // User is signed in. `useUser` will redirect to /dashboard.
-                    } else {
+                    // If result is not null, useUser hook will eventually
+                    // set status to 'authenticated' and the other effect will redirect.
+                    if (!result) {
+                        // User is on the login page but not from a redirect
                         setIsSigningIn(false);
                     }
                 })
@@ -52,14 +52,15 @@ function LoginPageContent() {
                     setIsSigningIn(false);
                 });
         }
+    }, [auth, status, isSigningIn]);
 
-    }, [status, router, auth]);
 
     const handleSignIn = async () => {
         if (auth) {
             setIsSigningIn(true);
             const provider = new GoogleAuthProvider();
-            // We don't need to await this, the browser will redirect
+            // We don't need to await this, the browser will redirect.
+            // signInWithRedirect handles the full page redirect.
             signInWithRedirect(auth, provider);
         } else {
             console.error("Auth not ready");
@@ -67,15 +68,6 @@ function LoginPageContent() {
     };
 
     if (status === 'loading' || status === 'authenticated' || isSigningIn) {
-        return (
-            <div className="flex h-screen w-screen items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin" />
-            </div>
-        );
-    }
-    
-    // Also show loading while auth is not yet available from the provider
-    if (!auth) {
         return (
             <div className="flex h-screen w-screen items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin" />
