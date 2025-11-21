@@ -9,7 +9,7 @@ import { type FirebaseApp } from 'firebase/app';
 import { type Auth } from 'firebase/auth';
 import { type Firestore, doc, setDoc, serverTimestamp } from 'firebase/firestore';
 
-import { FirebaseProviderInternal } from './provider';
+import { FirebaseProviderInternal, useFirestore } from './provider';
 import { initializeFirebase } from './index';
 import { useUser } from './auth/use-user';
 
