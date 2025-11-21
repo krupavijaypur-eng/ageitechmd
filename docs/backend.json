@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Farm": {
@@ -98,7 +99,7 @@
     }
   },
   "auth": {
-    "providers": ["anonymous"]
+    "providers": ["google.com"]
   },
   "firestore": {
     "/users/{userId}": {

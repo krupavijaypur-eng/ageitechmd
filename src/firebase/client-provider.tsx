@@ -1,3 +1,4 @@
+
 'use client';
 import {
   useState,
@@ -5,11 +6,31 @@ import {
   type ReactNode,
 } from 'react';
 import { type FirebaseApp } from 'firebase/app';
-import { type Auth, signInAnonymously } from 'firebase/auth';
-import { type Firestore } from 'firebase/firestore';
+import { type Auth } from 'firebase/auth';
+import { type Firestore, doc, setDoc } from 'firebase/firestore';
 
 import { FirebaseProviderInternal } from './provider';
 import { initializeFirebase } from './index';
+import { useUser } from './auth/use-user';
+
+
+function UserProfileUpdater() {
+    const { user, status } = useUser();
+    const { firestore } = initializeFirebase();
+
+    useEffect(() => {
+        if (status === 'authenticated' && user && firestore) {
+            const userRef = doc(firestore, 'users', user.uid);
+            setDoc(userRef, {
+                displayName: user.displayName,
+                email: user.email,
+            }, { merge: true });
+        }
+    }, [user, status, firestore]);
+
+    return null;
+}
+
 
 type FirebaseClientProviderProps = {
   children: ReactNode;
@@ -25,17 +46,6 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
   useEffect(() => {
     const firebaseInstances = initializeFirebase();
     setFirebase(firebaseInstances);
-
-    // Sign in the user anonymously if they are not already signed in.
-    const unsubscribe = firebaseInstances.auth.onAuthStateChanged(user => {
-        if (!user) {
-            signInAnonymously(firebaseInstances.auth).catch(error => {
-                console.error("Anonymous sign-in failed:", error);
-            });
-        }
-    });
-    
-    return () => unsubscribe();
   }, []);
 
   if (!firebase) {
@@ -49,6 +59,7 @@ export function FirebaseClientProvider({ children }: FirebaseClientProviderProps
       auth={firebase.auth}
       firestore={firebase.firestore}
     >
+      <UserProfileUpdater />
       {children}
     </FirebaseProviderInternal>
   );
