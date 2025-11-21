@@ -169,7 +169,7 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
                 </FormItem>
               )}
             />
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <FormField
                 control={form.control}
                 name="quantity"
@@ -197,7 +197,7 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
                 )}
                 />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                  <FormField
                 control={form.control}
                 name="date"
@@ -253,12 +253,12 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
                 )}
                 />
             </div>
-            <DialogFooter className="justify-between">
+            <DialogFooter className="justify-between sm:justify-between flex-col-reverse sm:flex-row sm:gap-2 pt-4">
                 <div>
                 {harvest && (
                     <AlertDialog open={isDeleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
                         <AlertDialogTrigger asChild>
-                            <Button type="button" variant="destructive" className="mr-auto">
+                            <Button type="button" variant="destructive" className="mr-auto w-full sm:w-auto">
                                 <Trash2 className="mr-2 h-4 w-4" /> Delete
                             </Button>
                         </AlertDialogTrigger>
@@ -277,11 +277,11 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
                     </AlertDialog>
                 )}
                 </div>
-              <div className="flex gap-2">
-                <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+              <div className="flex gap-2 flex-col sm:flex-row">
+                <Button type="button" variant="outline" onClick={() => setIsOpen(false)}  className="w-full sm:w-auto">
                     Cancel
                 </Button>
-                <Button type="submit">{harvest ? 'Save Changes' : 'Add Record'}</Button>
+                <Button type="submit" className="w-full sm:w-auto">{harvest ? 'Save Changes' : 'Add Record'}</Button>
               </div>
             </DialogFooter>
           </form>
