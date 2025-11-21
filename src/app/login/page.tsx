@@ -6,9 +6,8 @@ import { GoogleAuthProvider, signInWithRedirect, getRedirectResult } from 'fireb
 import { useAuth, useUser, FirebaseProvider } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
-import { Bot } from "lucide-react";
-import { useTranslation, I18nProvider } from "@/hooks/use-translation.tsx";
+import { Loader2, Bot } from 'lucide-react';
+import { useTranslation, I18nProvider } from '@/hooks/use-translation.tsx';
 
 function GoogleIcon() {
     return (
@@ -21,85 +20,6 @@ function GoogleIcon() {
     );
 }
 
-function LoginPageContent() {
-    const auth = useAuth();
-    const { user, status } = useUser();
-    const router = useRouter();
-    const { t } = useTranslation();
-    const [isSigningIn, setIsSigningIn] = useState(false);
-
-    useEffect(() => {
-        if (status === 'authenticated') {
-            router.push('/dashboard');
-        }
-    }, [status, router]);
-    
-    useEffect(() => {
-        // This effect handles the redirect result from Google
-        if (auth && status === 'unauthenticated' && !isSigningIn) {
-            setIsSigningIn(true);
-            getRedirectResult(auth)
-                .then((result) => {
-                    // If result is not null, useUser hook will eventually
-                    // set status to 'authenticated' and the other effect will redirect.
-                    if (!result) {
-                        // User is on the login page but not from a redirect
-                        setIsSigningIn(false);
-                    }
-                })
-                .catch((error) => {
-                    console.error("Error getting redirect result:", error);
-                    setIsSigningIn(false);
-                });
-        }
-    }, [auth, status, isSigningIn]);
-
-
-    const handleSignIn = async () => {
-        if (auth) {
-            setIsSigningIn(true);
-            const provider = new GoogleAuthProvider();
-            // We don't need to await this, the browser will redirect.
-            // signInWithRedirect handles the full page redirect.
-            signInWithRedirect(auth, provider);
-        } else {
-            console.error("Auth not ready");
-        }
-    };
-
-    if (status === 'loading' || status === 'authenticated' || isSigningIn) {
-        return (
-            <div className="flex h-screen w-screen items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin" />
-            </div>
-        );
-    }
-
-    return (
-        <div className="flex h-screen w-screen items-center justify-center bg-muted/40">
-            <div className="flex flex-col items-center space-y-6 p-4">
-                <div className="flex items-center gap-2">
-                    <Bot className="h-10 w-10 text-primary" />
-                    <span className="text-2xl font-semibold tracking-tight">{t('appName')}</span>
-                </div>
-                <Card className="w-full max-w-sm">
-                    <CardHeader>
-                        <CardTitle>{t('login.title')}</CardTitle>
-                        <CardDescription>{t('login.description')}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Button onClick={handleSignIn} className="w-full" disabled={!auth || isSigningIn}>
-                            <GoogleIcon />
-                            <span>{t('login.button')}</span>
-                        </Button>
-                    </CardContent>
-                </Card>
-            </div>
-        </div>
-    );
-}
-
-
 export default function LoginPage() {
     return (
         <I18nProvider>
@@ -110,6 +30,97 @@ export default function LoginPage() {
     );
 }
 
+function LoginPageContent() {
+    const auth = useAuth();
+    const { user, status } = useUser();
+    const router = useRouter();
+    const { t } = useTranslation();
+    const [isSigningIn, setIsSigningIn] = useState(true); // Start with true to handle redirect check
+
+    useEffect(() => {
+        if (status === 'authenticated') {
+            router.push('/dashboard');
+        }
+        if (status === 'unauthenticated') {
+            // Once we know the user is not logged in, we can allow sign-in attempts.
+            setIsSigningIn(false);
+        }
+    }, [status, router]);
+
+    // Handle the redirect result from Google
+    useEffect(() => {
+        if (auth && status === 'unauthenticated') {
+            getRedirectResult(auth)
+                .catch((error) => {
+                    console.error("Error getting redirect result:", error);
+                })
+                .finally(() => {
+                    // This will run regardless of whether there was a redirect or not.
+                    // If there was a redirect, the useUser status will change to 'authenticated'
+                    // and the other effect will redirect to dashboard.
+                    // If not, we are ready for a user to click sign-in.
+                    setIsSigningIn(false);
+                });
+        }
+    }, [auth, status]);
+
+
+    const handleSignIn = () => {
+        if (auth && !isSigningIn) {
+            setIsSigningIn(true);
+            const provider = new GoogleAuthProvider();
+            signInWithRedirect(auth, provider).catch(error => {
+                console.error("Sign in error", error);
+                setIsSigningIn(false);
+            });
+        } else {
+            console.error("Auth not ready or sign-in in progress");
+        }
+    };
+
+    if (status === 'loading' || isSigningIn) {
+        return (
+            <div className="flex h-screen w-screen items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+        );
+    }
+    
+    if (status === 'authenticated') {
+        // This is a fallback, the useEffect should handle the redirect.
+        return (
+            <div className="flex h-screen w-screen items-center justify-center">
+                <p>Redirecting to dashboard...</p>
+            </div>
+        );
+    }
+
+
+    return (
+        <div className="flex h-screen w-screen items-center justify-center bg-muted/40">
+            <div className="flex flex-col items-center space-y-6 p-4">
+                <div className="flex items-center gap-2">
+                    <Bot className="h-10 w-10 text-primary" />
+                    <span className="text-2xl font-semibold tracking-tight">{t('appName')}</span>
+                </div>
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t('login.title')}</CardTitle>
+                        <CardDescription>{t('login.description')}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <Button onClick={handleSignIn} className="w-full" disabled={isSigningIn || !auth}>
+                           {isSigningIn ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <GoogleIcon />}
+                            <span>{t('login.button')}</span>
+                        </Button>
+                    </CardContent>
+                </Card>
+            </div>
+        </div>
+    );
+}
+
+
 // Minimal layout for login page
 function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
     return <div className={`rounded-lg border bg-card text-card-foreground shadow-sm ${className}`} {...props} />;
@@ -118,11 +129,13 @@ function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement
     return <div className={`flex flex-col space-y-1.5 p-6 ${className}`} {...props} />;
 }
 function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return <div className={`text-2xl font-semibold leading-none tracking-tight ${className}`} {...props} />;
+    return <h2 className={`text-2xl font-semibold leading-none tracking-tight ${className}`} {...props} />;
 }
 function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-    return <div className={`text-sm text-muted-foreground ${className}`} {...props} />;
+    return <p className={`text-sm text-muted-foreground ${className}`} {...props} />;
 }
 function CardContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
     return <div className={`p-6 pt-0 ${className}`} {...props} />;
 }
+
+    

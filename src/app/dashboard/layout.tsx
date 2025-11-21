@@ -6,8 +6,7 @@ import { MainNav } from "@/components/main-nav";
 import { UserNav } from "@/components/user-nav";
 import { I18nProvider } from "@/hooks/use-translation.tsx";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { FirebaseProvider } from "@/firebase/provider";
-import { useUser } from "@/firebase/auth/use-user";
+import { FirebaseProvider, useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
@@ -24,7 +23,7 @@ function AuthGuard({ children }: { children: ReactNode }) {
     if (status === 'loading' || status === 'unauthenticated') {
         return (
              <div className="flex h-screen w-screen items-center justify-center">
-                <div>Loading...</div>
+                <div className="text-lg font-medium text-muted-foreground">Loading application...</div>
             </div>
         );
     }

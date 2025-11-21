@@ -20,7 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tractor, PlusCircle } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation.tsx';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useCollection } from '@/firebase';
 import { useMemo, useState } from 'react';
 import {
   collection,
@@ -28,7 +28,6 @@ import {
   where,
   type DocumentData,
 } from 'firebase/firestore';
-import { useCollection, useFirestore } from '@/firebase';
 import { FarmDialog } from '@/app/dashboard/farm/farm-dialog';
 import { FieldDialog } from '@/app/dashboard/farm/field-dialog';
 import { HarvestDialog } from './harvest-dialog';
@@ -39,6 +38,7 @@ export type Farm = {
   owner: string;
   location: string;
   size: number;
+  ownerId: string;
 };
 
 export type Field = {
