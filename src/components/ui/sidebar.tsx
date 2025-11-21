@@ -177,7 +177,7 @@ const Sidebar = React.forwardRef<
     },
     ref
   ) => {
-    const { isMobile, state, openMobile, setOpenMobile, open } = useSidebar()
+    const { isMobile, state, openMobile, setOpenMobile } = useSidebar()
     const finalState = isMobile ? 'expanded' : state;
 
     if (collapsible === "none") {
@@ -219,7 +219,7 @@ const Sidebar = React.forwardRef<
       <aside
         ref={ref}
         className={cn("hidden h-full flex-col border-r bg-background sm:flex text-sidebar-foreground",
-        open ? "w-56" : "w-14",
+        finalState === 'expanded' ? "w-56" : "w-14",
         "transition-all duration-300 ease-in-out",
         className
         )}

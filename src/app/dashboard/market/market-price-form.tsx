@@ -21,7 +21,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, TrendingUp, Shield, BarChart } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useTranslation } from "@/hooks/use-translation.tsx";
+import { useTranslation } from "@/hooks/use-translation";
 
 const formSchema = z.object({
   crop: z.string().min(2, "Crop name is required."),
@@ -70,7 +70,7 @@ export function MarketPriceForm() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <div className="grid md:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <FormField
                   control={form.control}
                   name="crop"
@@ -142,7 +142,7 @@ export function MarketPriceForm() {
             <CardTitle>{t('market.result.title')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="grid md:grid-cols-3 gap-6 text-center">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-center">
                 <Card>
                     <CardHeader className="space-y-2">
                         <TrendingUp className="h-8 w-8 mx-auto text-primary" />
@@ -161,7 +161,6 @@ export function MarketPriceForm() {
                         <div className="text-3xl font-bold capitalize">{result.confidence}</div>
                     </CardContent>
                 </Card>
-                <div />
             </div>
              <Card>
                 <CardHeader className="space-y-2">

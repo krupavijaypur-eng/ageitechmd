@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useTranslation } from "@/hooks/use-translation.tsx";
+import { useTranslation } from "@/hooks/use-translation";
 
 const formSchema = z.object({
   soilAnalysis: z.string().min(10, "Please provide more detailed soil analysis."),
@@ -74,7 +74,7 @@ export function RecommendationForm() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <div className="grid md:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <FormField
                   control={form.control}
                   name="soilAnalysis"
@@ -116,7 +116,7 @@ export function RecommendationForm() {
                   )}
                 />
               </div>
-              <div className="grid md:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <FormField
                   control={form.control}
                   name="location"

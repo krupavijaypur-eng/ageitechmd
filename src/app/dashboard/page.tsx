@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ArrowRight, Leaf, LineChart, FileText, Tractor, Bug } from "lucide-react";
-import { useTranslation } from "@/hooks/use-translation.tsx";
+import { useTranslation } from "@/hooks/use-translation";
 
 const features = [
     {
@@ -53,7 +53,7 @@ export default function DashboardPage() {
                 </CardHeader>
             </Card>
 
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {features.map((feature) => (
                     <Card key={feature.titleKey} className="flex flex-col hover:shadow-lg transition-shadow">
                         <CardHeader>

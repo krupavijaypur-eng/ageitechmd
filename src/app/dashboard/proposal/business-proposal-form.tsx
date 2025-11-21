@@ -21,7 +21,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useTranslation } from "@/hooks/use-translation.tsx";
+import { useTranslation } from "@/hooks/use-translation";
 
 const formSchema = z.object({
     farmName: z.string().min(2, "Farm name is required."),
@@ -79,7 +79,7 @@ export function BusinessProposalForm() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField name="farmName" control={form.control} render={({ field }) => (
                         <FormItem><FormLabel>{t('proposal.form.farmName.label')}</FormLabel><FormControl><Input placeholder={t('proposal.form.farmName.placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
@@ -87,7 +87,7 @@ export function BusinessProposalForm() {
                         <FormItem><FormLabel>{t('proposal.form.farmerName.label')}</FormLabel><FormControl><Input placeholder={t('proposal.form.farmerName.placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
                 </div>
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField name="currentCrops" control={form.control} render={({ field }) => (
                         <FormItem><FormLabel>{t('proposal.form.currentCrops.label')}</FormLabel><FormControl><Input placeholder={t('proposal.form.currentCrops.placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
@@ -95,7 +95,7 @@ export function BusinessProposalForm() {
                         <FormItem><FormLabel>{t('proposal.form.recommendedCrops.label')}</FormLabel><FormControl><Input placeholder={t('proposal.form.recommendedCrops.placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
                 </div>
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <FormField name="currentProfit" control={form.control} render={({ field }) => (
                         <FormItem><FormLabel>{t('proposal.form.currentProfit.label')}</FormLabel><FormControl><Input type="number" placeholder={t('proposal.form.currentProfit.placeholder')} {...field} /></FormControl><FormMessage /></FormItem>
                     )} />

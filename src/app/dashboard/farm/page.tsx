@@ -172,7 +172,7 @@ export default function FarmPage() {
         </CardHeader>
 
         <CardContent>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm p-4 border rounded-lg bg-muted/50">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm p-4 border rounded-lg bg-muted/50">
             <div>
               <p className="text-muted-foreground">{t('farm.farmName')}</p>
               <p className="font-medium">{farm?.name}</p>

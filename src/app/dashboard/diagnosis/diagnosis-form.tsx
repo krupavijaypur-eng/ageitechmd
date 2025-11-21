@@ -23,7 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, CheckCircle, XCircle, AlertTriangle, Bug, Leaf, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useTranslation } from "@/hooks/use-translation.tsx";
+import { useTranslation } from "@/hooks/use-translation";
 
 const formSchema = z.object({
   description: z.string().min(10, "Please provide a more detailed description."),
@@ -177,7 +177,7 @@ export function DiagnosisForm() {
                  </div>
             ) : (
                 <>
-                <div className="grid md:grid-cols-2 gap-6 text-center">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-center">
                     <Card>
                         <CardHeader className="space-y-2">
                              {result.isHealthy ? 

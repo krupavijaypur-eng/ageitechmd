@@ -204,7 +204,7 @@ export function FieldDialog({ isOpen, setIsOpen, farmId, field }: FieldDialogPro
                 </FormItem>
               )}
             />
-            <DialogFooter className="justify-between">
+            <DialogFooter className="justify-between sm:justify-between flex-col-reverse sm:flex-row sm:gap-2">
                 <div>
                 {field && (
                     <AlertDialog open={isDeleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
