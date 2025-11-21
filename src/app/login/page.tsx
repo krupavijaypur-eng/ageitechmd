@@ -34,25 +34,48 @@ function LoginPageContent() {
             return;
         }
 
-        if (auth && status !== 'loading') {
-            getRedirectResult(auth).catch((error) => {
-                // Handle errors here if necessary
-                console.error("Error getting redirect result:", error);
-            });
+        // This effect runs when the user is redirected back from Google
+        if (auth && status === 'unauthenticated') {
+            setIsSigningIn(true);
+            getRedirectResult(auth)
+                .then((result) => {
+                    // If result is null, it means the user just landed on the page
+                    // not as a result of a redirect.
+                    if (result) {
+                        // User is signed in. `useUser` will redirect to /dashboard.
+                    } else {
+                        setIsSigningIn(false);
+                    }
+                })
+                .catch((error) => {
+                    console.error("Error getting redirect result:", error);
+                    setIsSigningIn(false);
+                });
         }
+
     }, [status, router, auth]);
 
     const handleSignIn = async () => {
         if (auth) {
             setIsSigningIn(true);
             const provider = new GoogleAuthProvider();
-            await signInWithRedirect(auth, provider);
+            // We don't need to await this, the browser will redirect
+            signInWithRedirect(auth, provider);
         } else {
             console.error("Auth not ready");
         }
     };
 
     if (status === 'loading' || status === 'authenticated' || isSigningIn) {
+        return (
+            <div className="flex h-screen w-screen items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin" />
+            </div>
+        );
+    }
+    
+    // Also show loading while auth is not yet available from the provider
+    if (!auth) {
         return (
             <div className="flex h-screen w-screen items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -73,7 +96,7 @@ function LoginPageContent() {
                         <CardDescription>{t('login.description')}</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Button onClick={handleSignIn} className="w-full" disabled={!auth}>
+                        <Button onClick={handleSignIn} className="w-full" disabled={!auth || isSigningIn}>
                             <GoogleIcon />
                             <span>{t('login.button')}</span>
                         </Button>
