@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   onSnapshot,
   type DocumentReference,
@@ -16,6 +16,8 @@ export function useDoc(
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
+  const memoizedOptions = useMemo(() => options, []);
+
   useEffect(() => {
     if (!docRef) {
       setData(null);
@@ -26,11 +28,18 @@ export function useDoc(
     const unsubscribe = onSnapshot(
       docRef,
       (snapshot) => {
+        let docData: DocumentData | null = null;
         if (snapshot.exists()) {
-          setData({ id: snapshot.id, ...snapshot.data(options) });
-        } else {
-          setData(null);
+          docData = { id: snapshot.id, ...snapshot.data(memoizedOptions) };
         }
+        
+        setData(currentData => {
+            if (JSON.stringify(currentData) !== JSON.stringify(docData)) {
+                return docData;
+            }
+            return currentData;
+        });
+
         setLoading(false);
       },
       (err) => {
@@ -41,7 +50,8 @@ export function useDoc(
     );
 
     return () => unsubscribe();
-  }, [docRef, options]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [docRef]);
 
   return { data, loading, error };
 }

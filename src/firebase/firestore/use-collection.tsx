@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   onSnapshot,
   type Query,
@@ -15,6 +15,8 @@ export function useCollection(
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
+  const memoizedOptions = useMemo(() => options, []);
+
   useEffect(() => {
     if (!query) {
       setData(null);
@@ -27,9 +29,16 @@ export function useCollection(
       (snapshot) => {
         const docs = snapshot.docs.map((doc) => ({
           id: doc.id,
-          ...doc.data(options),
+          ...doc.data(memoizedOptions),
         }));
-        setData(docs);
+        
+        setData(currentData => {
+            if (JSON.stringify(currentData) !== JSON.stringify(docs)) {
+                return docs;
+            }
+            return currentData;
+        });
+
         setLoading(false);
       },
       (err) => {
@@ -40,7 +49,8 @@ export function useCollection(
     );
 
     return () => unsubscribe();
-  }, [query, options]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
 
   return { data, loading, error };
 }
