@@ -40,6 +40,7 @@ export function MarketPriceForm() {
     defaultValues: {
       crop: "",
       location: "",
+      timeHorizon: "3 months",
     },
   });
 

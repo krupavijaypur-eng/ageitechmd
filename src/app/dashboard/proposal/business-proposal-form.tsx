@@ -47,6 +47,8 @@ export function BusinessProposalForm() {
       farmerName: "",
       currentCrops: "",
       recommendedCrops: "",
+      currentProfit: 0,
+      projectedProfit: 0,
       soilAnalysisSummary: "",
       marketTrendSummary: "",
     },
