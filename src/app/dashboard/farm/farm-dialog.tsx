@@ -39,9 +39,10 @@ type FarmDialogProps = {
   isOpen: boolean;
   setIsOpen: (open: boolean) => void;
   farm?: Farm | null;
+  isFirstFarm?: boolean;
 };
 
-export function FarmDialog({ isOpen, setIsOpen, farm }: FarmDialogProps) {
+export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: FarmDialogProps) {
   const firestore = useFirestore();
   const { toast } = useToast();
 
@@ -98,6 +99,75 @@ export function FarmDialog({ isOpen, setIsOpen, farm }: FarmDialogProps) {
     }
   };
 
+  const formContent = (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <FormField
+          control={form.control}
+          name="name"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Farm Name</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., Sunny Meadows" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="owner"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Owner Name</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., John Doe" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="location"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Location</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., California, USA" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="size"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Size (in acres)</FormLabel>
+              <FormControl>
+                <Input type="number" placeholder="e.g., 150" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <DialogFooter className="flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4">
+          <Button type="button" variant="outline" onClick={() => setIsOpen(false)} className="w-full sm:w-auto">
+            Cancel
+          </Button>
+          <Button type="submit" className="w-full sm:w-auto">{farm ? 'Save Changes' : 'Create Farm'}</Button>
+        </DialogFooter>
+      </form>
+    </Form>
+  );
+
+  if (isFirstFarm) {
+    return formContent;
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent>
@@ -107,68 +177,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm }: FarmDialogProps) {
             {farm ? 'Update the details of your farm.' : 'Enter the details of your farm to get started.'}
           </DialogDescription>
         </DialogHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Farm Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., Sunny Meadows" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="owner"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Owner Name</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., John Doe" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="location"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Location</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., California, USA" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="size"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Size (in acres)</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="e.g., 150" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <DialogFooter className="flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4">
-              <Button type="button" variant="outline" onClick={() => setIsOpen(false)} className="w-full sm:w-auto">
-                Cancel
-              </Button>
-              <Button type="submit" className="w-full sm:w-auto">{farm ? 'Save Changes' : 'Create Farm'}</Button>
-            </DialogFooter>
-          </form>
-        </Form>
+        {formContent}
       </DialogContent>
     </Dialog>
   );

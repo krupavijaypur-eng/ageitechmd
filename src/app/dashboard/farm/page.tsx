@@ -25,7 +25,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -44,6 +43,7 @@ import { FarmDialog } from '@/app/dashboard/farm/farm-dialog';
 import { FieldDialog } from '@/app/dashboard/farm/field-dialog';
 import { HarvestDialog } from './harvest-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { WelcomeFarm } from './welcome-farm';
 
 
 export type Farm = {
@@ -79,8 +79,8 @@ export default function FarmPage() {
   const [isFarmDialogOpen, setFarmDialogOpen] = useState(false);
   const [isFieldDialogOpen, setFieldDialogOpen] = useState(false);
   const [isHarvestDialogOpen, setHarvestDialogOpen] = useState(false);
-  const [isDeleteAlertOpen, setDeleteAlertOpen] = useState(false);
-
+  const [isDeleteFieldAlertOpen, setDeleteFieldAlertOpen] = useState(false);
+  
   const [selectedField, setSelectedField] = useState<Field | null>(null);
   const [selectedHarvest, setSelectedHarvest] = useState<Harvest | null>(null);
 
@@ -123,7 +123,7 @@ export default function FarmPage() {
 
   const handleDeleteFieldRequest = (field: Field) => {
     setSelectedField(field);
-    setDeleteAlertOpen(true);
+    setDeleteFieldAlertOpen(true);
   };
 
   const handleDeleteField = async () => {
@@ -133,12 +133,12 @@ export default function FarmPage() {
         const fieldRef = doc(firestore, 'farms', farm.id, 'fields', selectedField.id);
         await deleteDoc(fieldRef);
         toast({ title: 'Field Deleted', description: 'The field has been successfully deleted.' });
-        setFieldDialogOpen(false);
+        setFieldDialogOpen(false); // Close the edit dialog if open
     } catch (error) {
         console.error('Error deleting field: ', error);
         toast({ variant: 'destructive', title: 'Error', description: 'Could not delete the field.' });
     } finally {
-        setDeleteAlertOpen(false);
+        setDeleteFieldAlertOpen(false);
         setSelectedField(null);
     }
   };
@@ -159,20 +159,7 @@ export default function FarmPage() {
   }
 
   if (!farm && !loadingFarms) {
-    return (
-      <div className="flex flex-col items-center justify-center h-full text-center space-y-4 p-4">
-        <Tractor className="w-16 h-16 text-muted-foreground" />
-        <h2 className="text-2xl font-semibold">Welcome to Your Farm Dashboard</h2>
-        <p className="text-muted-foreground">You haven't set up your farm yet. Get started by adding your farm details.</p>
-        <Button onClick={() => setFarmDialogOpen(true)}>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add Your Farm
-        </Button>
-        <FarmDialog
-            isOpen={isFarmDialogOpen}
-            setIsOpen={setFarmDialogOpen}
-        />
-      </div>
-    );
+    return <WelcomeFarm />;
   }
 
   return (
@@ -199,7 +186,8 @@ export default function FarmPage() {
             harvest={selectedHarvest}
         />
        )}
-       <AlertDialog open={isDeleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
+
+       <AlertDialog open={isDeleteFieldAlertOpen} onOpenChange={setDeleteFieldAlertOpen}>
             <AlertDialogContent>
                 <AlertDialogHeader>
                 <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
