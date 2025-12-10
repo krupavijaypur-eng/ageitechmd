@@ -24,22 +24,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
-import { doc, setDoc, addDoc, collection, serverTimestamp, deleteDoc } from 'firebase/firestore';
+import { doc, setDoc, addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { type Field } from './page';
 import { useToast } from '@/hooks/use-toast';
 import { Trash2 } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 
 
 const formSchema = z.object({
@@ -54,12 +43,12 @@ type FieldDialogProps = {
   setIsOpen: (open: boolean) => void;
   farmId: string;
   field?: Field | null;
+  onDelete: (field: Field) => void;
 };
 
-export function FieldDialog({ isOpen, setIsOpen, farmId, field }: FieldDialogProps) {
+export function FieldDialog({ isOpen, setIsOpen, farmId, field, onDelete }: FieldDialogProps) {
   const firestore = useFirestore();
   const { toast } = useToast();
-  const [isDeleteAlertOpen, setDeleteAlertOpen] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -113,22 +102,6 @@ export function FieldDialog({ isOpen, setIsOpen, farmId, field }: FieldDialogPro
     } catch (error) {
       console.error('Error saving field: ', error);
       toast({ variant: 'destructive', title: 'Error', description: 'Could not save the field.' });
-    }
-  };
-  
-  const handleDelete = async () => {
-    if (!firestore || !farmId || !field) return;
-
-    try {
-        const fieldRef = doc(firestore, 'farms', farmId, 'fields', field.id);
-        await deleteDoc(fieldRef);
-        toast({ title: 'Field Deleted', description: 'The field has been successfully deleted.' });
-        setIsOpen(false);
-    } catch (error) {
-        console.error('Error deleting field: ', error);
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not delete the field.' });
-    } finally {
-        setDeleteAlertOpen(false);
     }
   };
 
@@ -209,25 +182,9 @@ export function FieldDialog({ isOpen, setIsOpen, farmId, field }: FieldDialogPro
             <DialogFooter className="pt-4">
                 <div className="flex items-center justify-end w-full flex-col-reverse sm:flex-row sm:gap-2">
                     {field && (
-                        <AlertDialog open={isDeleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
-                            <AlertDialogTrigger asChild>
-                                <Button type="button" variant="destructive" className="w-full sm:w-auto sm:mr-auto">
-                                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                                </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    This action cannot be undone. This will permanently delete this field from your farm.
-                                </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
+                         <Button type="button" variant="destructive" className="w-full sm:w-auto sm:mr-auto mt-2 sm:mt-0" onClick={() => onDelete(field)}>
+                            <Trash2 className="mr-2 h-4 w-4" /> Delete
+                        </Button>
                     )}
                     <Button type="button" variant="outline" onClick={() => setIsOpen(false)} className="w-full sm:w-auto mt-2 sm:mt-0">
                         Cancel

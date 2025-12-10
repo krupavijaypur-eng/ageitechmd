@@ -16,6 +16,17 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tractor, PlusCircle } from 'lucide-react';
@@ -26,10 +37,14 @@ import {
   collection,
   query,
   type DocumentData,
+  doc,
+  deleteDoc,
 } from 'firebase/firestore';
 import { FarmDialog } from '@/app/dashboard/farm/farm-dialog';
 import { FieldDialog } from '@/app/dashboard/farm/field-dialog';
 import { HarvestDialog } from './harvest-dialog';
+import { useToast } from '@/hooks/use-toast';
+
 
 export type Farm = {
   id: string;
@@ -59,10 +74,12 @@ export type Harvest = {
 export default function FarmPage() {
   const { t } = useTranslation();
   const firestore = useFirestore();
+  const { toast } = useToast();
 
   const [isFarmDialogOpen, setFarmDialogOpen] = useState(false);
   const [isFieldDialogOpen, setFieldDialogOpen] = useState(false);
   const [isHarvestDialogOpen, setHarvestDialogOpen] = useState(false);
+  const [isDeleteAlertOpen, setDeleteAlertOpen] = useState(false);
 
   const [selectedField, setSelectedField] = useState<Field | null>(null);
   const [selectedHarvest, setSelectedHarvest] = useState<Harvest | null>(null);
@@ -102,6 +119,28 @@ export default function FarmPage() {
   const handleEditField = (field: DocumentData) => {
     setSelectedField(field as Field);
     setFieldDialogOpen(true);
+  };
+
+  const handleDeleteFieldRequest = (field: Field) => {
+    setSelectedField(field);
+    setDeleteAlertOpen(true);
+  };
+
+  const handleDeleteField = async () => {
+    if (!firestore || !farm || !selectedField) return;
+
+    try {
+        const fieldRef = doc(firestore, 'farms', farm.id, 'fields', selectedField.id);
+        await deleteDoc(fieldRef);
+        toast({ title: 'Field Deleted', description: 'The field has been successfully deleted.' });
+        setFieldDialogOpen(false);
+    } catch (error) {
+        console.error('Error deleting field: ', error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not delete the field.' });
+    } finally {
+        setDeleteAlertOpen(false);
+        setSelectedField(null);
+    }
   };
   
   const handleAddNewHarvest = () => {
@@ -149,6 +188,7 @@ export default function FarmPage() {
           setIsOpen={setFieldDialogOpen}
           farmId={farm.id}
           field={selectedField}
+          onDelete={handleDeleteFieldRequest}
         />
       )}
       {farm && (
@@ -159,6 +199,20 @@ export default function FarmPage() {
             harvest={selectedHarvest}
         />
        )}
+       <AlertDialog open={isDeleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    This action cannot be undone. This will permanently delete this field from your farm.
+                </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                <AlertDialogCancel onClick={() => setSelectedField(null)}>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={handleDeleteField}>Continue</AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
 
       <Card>
         <CardHeader className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
