@@ -253,12 +253,12 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
                 )}
                 />
             </div>
-            <DialogFooter className="justify-between sm:justify-between flex-col-reverse sm:flex-row sm:gap-2 pt-4">
-                <div>
+            <DialogFooter className="pt-4">
+              <div className="flex items-center justify-end w-full flex-col-reverse sm:flex-row sm:gap-2">
                 {harvest && (
                     <AlertDialog open={isDeleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
                         <AlertDialogTrigger asChild>
-                            <Button type="button" variant="destructive" className="mr-auto w-full sm:w-auto">
+                            <Button type="button" variant="destructive" className="w-full sm:w-auto sm:mr-auto mt-2 sm:mt-0">
                                 <Trash2 className="mr-2 h-4 w-4" /> Delete
                             </Button>
                         </AlertDialogTrigger>
@@ -276,8 +276,6 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
                         </AlertDialogContent>
                     </AlertDialog>
                 )}
-                </div>
-              <div className="flex gap-2 flex-col sm:flex-row">
                 <Button type="button" variant="outline" onClick={() => setIsOpen(false)}  className="w-full sm:w-auto">
                     Cancel
                 </Button>

@@ -72,20 +72,22 @@ export function FieldDialog({ isOpen, setIsOpen, farmId, field }: FieldDialogPro
   });
 
   useEffect(() => {
-    if (field) {
-      form.reset({
-        name: field.name || '',
-        size: field.size || 0,
-        crop: field.crop || '',
-        status: field.status as any || 'Fallow',
-      });
-    } else {
+    if (isOpen) {
+      if (field) {
         form.reset({
-            name: '',
-            size: 0,
-            crop: '',
-            status: 'Fallow',
-        })
+          name: field.name || '',
+          size: field.size || 0,
+          crop: field.crop || '',
+          status: field.status as any || 'Fallow',
+        });
+      } else {
+          form.reset({
+              name: '',
+              size: 0,
+              crop: '',
+              status: 'Fallow',
+          })
+      }
     }
   }, [field, form, isOpen]);
 
@@ -204,35 +206,33 @@ export function FieldDialog({ isOpen, setIsOpen, farmId, field }: FieldDialogPro
                 </FormItem>
               )}
             />
-            <DialogFooter className="justify-between sm:justify-between flex-col-reverse sm:flex-row sm:gap-2">
-                <div>
-                {field && (
-                    <AlertDialog open={isDeleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
-                        <AlertDialogTrigger asChild>
-                            <Button type="button" variant="destructive" className="mr-auto">
-                                <Trash2 className="mr-2 h-4 w-4" /> Delete
-                            </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete this field from your farm.
-                            </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                )}
-                </div>
-                <div className="flex gap-2">
-                    <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+            <DialogFooter className="pt-4">
+                <div className="flex items-center justify-end w-full flex-col-reverse sm:flex-row sm:gap-2">
+                    {field && (
+                        <AlertDialog open={isDeleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
+                            <AlertDialogTrigger asChild>
+                                <Button type="button" variant="destructive" className="w-full sm:w-auto sm:mr-auto">
+                                    <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete this field from your farm.
+                                </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    )}
+                    <Button type="button" variant="outline" onClick={() => setIsOpen(false)} className="w-full sm:w-auto mt-2 sm:mt-0">
                         Cancel
                     </Button>
-                    <Button type="submit">{field ? 'Save Changes' : 'Add Field'}</Button>
+                    <Button type="submit" className="w-full sm:w-auto">{field ? 'Save Changes' : 'Add Field'}</Button>
                 </div>
             </DialogFooter>
           </form>

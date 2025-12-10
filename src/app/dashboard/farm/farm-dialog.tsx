@@ -56,20 +56,22 @@ export function FarmDialog({ isOpen, setIsOpen, farm }: FarmDialogProps) {
   });
 
   useEffect(() => {
-    if (farm) {
-      form.reset({
-        name: farm.name || '',
-        owner: farm.owner || '',
-        location: farm.location || '',
-        size: farm.size || 0,
-      });
-    } else {
+    if (isOpen) {
+      if (farm) {
         form.reset({
-            name: '',
-            owner: '',
-            location: '',
-            size: 0,
-        })
+          name: farm.name || '',
+          owner: farm.owner || '',
+          location: farm.location || '',
+          size: farm.size || 0,
+        });
+      } else {
+          form.reset({
+              name: '',
+              owner: '',
+              location: '',
+              size: 0,
+          })
+      }
     }
   }, [farm, form, isOpen]);
 
@@ -159,11 +161,11 @@ export function FarmDialog({ isOpen, setIsOpen, farm }: FarmDialogProps) {
                 </FormItem>
               )}
             />
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
+            <DialogFooter className="flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4">
+              <Button type="button" variant="outline" onClick={() => setIsOpen(false)} className="w-full sm:w-auto">
                 Cancel
               </Button>
-              <Button type="submit">{farm ? 'Save Changes' : 'Create Farm'}</Button>
+              <Button type="submit" className="w-full sm:w-auto">{farm ? 'Save Changes' : 'Create Farm'}</Button>
             </DialogFooter>
           </form>
         </Form>
