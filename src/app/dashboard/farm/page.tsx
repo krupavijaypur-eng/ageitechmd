@@ -31,7 +31,7 @@ import { Button } from '@/components/ui/button';
 import { Tractor, PlusCircle } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   collection,
   query,
@@ -44,6 +44,7 @@ import { FieldDialog } from '@/app/dashboard/farm/field-dialog';
 import { HarvestDialog } from './harvest-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { WelcomeFarm } from './welcome-farm';
+import type { Farm, Field, Harvest } from './page';
 
 
 export type Farm = {
@@ -84,7 +85,7 @@ export default function FarmPage() {
   const [selectedField, setSelectedField] = useState<Field | null>(null);
   const [selectedHarvest, setSelectedHarvest] = useState<Harvest | null>(null);
 
-  const farmsQuery = useMemoFirebase(() => {
+  const farmsQuery = useMemo(() => {
     if (!firestore) return null;
     return query(collection(firestore, 'farms'));
   }, [firestore]);
@@ -93,14 +94,14 @@ export default function FarmPage() {
   const farm: Farm | null = farms && farms.length > 0 ? { id: farms[0].id, ...farms[0] } as Farm : null;
 
 
-  const fieldsQuery = useMemoFirebase(() => {
+  const fieldsQuery = useMemo(() => {
     if (!farm || !firestore) return null;
     return collection(firestore, `farms/${farm.id}/fields`);
   }, [farm, firestore]);
 
   const { data: fields, loading: loadingFields } = useCollection(fieldsQuery);
 
-  const harvestsQuery = useMemoFirebase(() => {
+  const harvestsQuery = useMemo(() => {
     if (!farm || !firestore) return null;
     return collection(firestore, `farms/${farm.id}/harvests`);
   }, [farm, firestore]);
@@ -346,5 +347,3 @@ export default function FarmPage() {
     </div>
   );
 }
-
-    
