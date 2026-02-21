@@ -226,10 +226,10 @@
       "currentCrop": "वर्तमान फसल",
       "status": "स्थिति",
       "statuses": {
-        "growing": "ಬೆಳೆಯುತ್ತಿದೆ",
-        "harvested": "ಕೊಯ್ಲು ಮಾಡಲಾಗಿದೆ",
-        "planting": "ನೆಡಲಾಗುತ್ತಿದೆ",
-        "fallow": "ಖಾಲಿ"
+        "growing": "बढ़ रहा है",
+        "harvested": "काटा हुआ",
+        "planting": "रोपण",
+        "fallow": "परती"
       }
     },
     "harvest": {

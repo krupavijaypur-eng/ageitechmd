@@ -117,7 +117,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
                     <FormItem>
                     <FormLabel>Farm Name</FormLabel>
                     <FormControl>
-                        <Input placeholder="e.g., My Farm" {...field} />
+                        <Input placeholder="Enter farm name" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -130,7 +130,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
                     <FormItem>
                     <FormLabel>Owner Name</FormLabel>
                     <FormControl>
-                        <Input placeholder="e.g., John Doe" {...field} />
+                        <Input placeholder="Enter owner name" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -143,7 +143,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
                     <FormItem>
                     <FormLabel>Location</FormLabel>
                     <FormControl>
-                        <Input placeholder="e.g., California, USA" {...field} />
+                        <Input placeholder="e.g., Dharwad, Karnataka" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -156,7 +156,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
                     <FormItem>
                     <FormLabel>Size (in acres)</FormLabel>
                     <FormControl>
-                        <Input type="number" placeholder="e.g., 150" {...field} />
+                        <Input type="number" placeholder="e.g., 5" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
