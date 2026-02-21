@@ -1,3 +1,4 @@
+
 {
   "appName": "क्रॉपअसिस्ट एआई",
   "poweredBy": "जनरेटिव एआई द्वारा संचालित",
@@ -225,10 +226,10 @@
       "currentCrop": "वर्तमान फसल",
       "status": "स्थिति",
       "statuses": {
-        "growing": "बढ़ रहा है",
-        "harvested": "कटाई",
-        "planting": "रोपण",
-        "fallow": "परती"
+        "growing": "ಬೆಳೆಯುತ್ತಿದೆ",
+        "harvested": "ಕೊಯ್ಲು ಮಾಡಲಾಗಿದೆ",
+        "planting": "ನೆಡಲಾಗುತ್ತಿದೆ",
+        "fallow": "ಖಾಲಿ"
       }
     },
     "harvest": {
