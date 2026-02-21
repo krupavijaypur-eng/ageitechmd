@@ -23,10 +23,22 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore } from '@/firebase';
-import { doc, setDoc, serverTimestamp, addDoc, collection } from 'firebase/firestore';
+import { doc, setDoc, serverTimestamp, addDoc, collection, deleteDoc } from 'firebase/firestore';
 import { type Farm } from './page';
 import { useToast } from '@/hooks/use-toast';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from '@/hooks/use-translation';
+import { Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 const formSchema = z.object({
   name: z.string().min(2, 'Farm name must be at least 2 characters.'),
@@ -45,6 +57,8 @@ type FarmDialogProps = {
 export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: FarmDialogProps) {
   const firestore = useFirestore();
   const { toast } = useToast();
+  const { t } = useTranslation();
+  const [isDeleteAlertOpen, setDeleteAlertOpen] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -99,78 +113,118 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
     }
   };
 
+  const handleDelete = async () => {
+    if (!firestore || !farm) return;
+
+    try {
+        const farmRef = doc(firestore, 'farms', farm.id);
+        await deleteDoc(farmRef);
+        toast({ title: 'Farm Deleted', description: 'Your farm has been successfully deleted.' });
+        setIsOpen(false);
+    } catch (error) {
+        console.error('Error deleting farm: ', error);
+        toast({ variant: 'destructive', title: 'Error', description: 'Could not delete the farm.' });
+    } finally {
+        setDeleteAlertOpen(false);
+    }
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{farm ? 'Edit Farm Details' : 'Add Your Farm'}</DialogTitle>
-          <DialogDescription>
-            {farm ? 'Update the details of your farm.' : 'Enter the details of your farm to get started.'}
-          </DialogDescription>
-        </DialogHeader>
-        <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Farm Name</FormLabel>
-                    <FormControl>
-                        <Input placeholder="Enter farm name" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="owner"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Owner Name</FormLabel>
-                    <FormControl>
-                        <Input placeholder="Enter owner name" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="location"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Location</FormLabel>
-                    <FormControl>
-                        <Input placeholder="e.g., Dharwad, Karnataka" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <FormField
-                control={form.control}
-                name="size"
-                render={({ field }) => (
-                    <FormItem>
-                    <FormLabel>Size (in acres)</FormLabel>
-                    <FormControl>
-                        <Input type="number" placeholder="e.g., 5" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                    </FormItem>
-                )}
-                />
-                <DialogFooter className="flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4">
-                <Button type="button" variant="outline" onClick={() => setIsOpen(false)} className="w-full sm:w-auto">
-                    Cancel
-                </Button>
-                <Button type="submit" className="w-full sm:w-auto">{farm ? 'Save Changes' : 'Create Farm'}</Button>
-                </DialogFooter>
-            </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+    <>
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{farm ? 'Edit Farm Details' : 'Add Your Farm'}</DialogTitle>
+            <DialogDescription>
+              {farm ? 'Update the details of your farm.' : 'Enter the details of your farm to get started.'}
+            </DialogDescription>
+          </DialogHeader>
+          <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <FormField
+                  control={form.control}
+                  name="name"
+                  render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>Farm Name</FormLabel>
+                      <FormControl>
+                          <Input placeholder="Enter farm name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+                  />
+                  <FormField
+                  control={form.control}
+                  name="owner"
+                  render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>Owner Name</FormLabel>
+                      <FormControl>
+                          <Input placeholder="Enter owner name" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+                  />
+                  <FormField
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>Location</FormLabel>
+                      <FormControl>
+                          <Input placeholder="e.g., Dharwad, Karnataka" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+                  />
+                  <FormField
+                  control={form.control}
+                  name="size"
+                  render={({ field }) => (
+                      <FormItem>
+                      <FormLabel>Size (in acres)</FormLabel>
+                      <FormControl>
+                          <Input type="number" placeholder="e.g., 5" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                      </FormItem>
+                  )}
+                  />
+                  <DialogFooter className="flex-col sm:flex-row gap-2 pt-4">
+                  {farm && (
+                      <Button type="button" variant="destructive" className="w-full sm:w-auto sm:mr-auto" onClick={() => setDeleteAlertOpen(true)}>
+                          <Trash2 className="mr-2 h-4 w-4" /> {t('farm.deleteFarm')}
+                      </Button>
+                  )}
+                  <div className="flex flex-col-reverse sm:flex-row gap-2 w-full sm:w-auto">
+                      <Button type="button" variant="outline" onClick={() => setIsOpen(false)} className="w-full sm:w-auto">
+                          Cancel
+                      </Button>
+                      <Button type="submit" className="w-full sm:w-auto">{farm ? 'Save Changes' : 'Create Farm'}</Button>
+                  </div>
+                  </DialogFooter>
+              </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={isDeleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
+          <AlertDialogContent>
+              <AlertDialogHeader>
+              <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+              <AlertDialogDescription>
+                  This action cannot be undone. This will permanently delete your farm and its records.
+              </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
+              </AlertDialogFooter>
+          </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

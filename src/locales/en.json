@@ -217,6 +217,7 @@
     "location": "Location",
     "totalSize": "Total Size",
     "editDetails": "Edit Farm Details",
+    "deleteFarm": "Delete Farm",
     "fields": {
       "title": "Fields",
       "addField": "Add Field",

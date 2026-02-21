@@ -217,6 +217,7 @@
     "location": "ಸ್ಥಳ",
     "totalSize": "ಒಟ್ಟು ಗಾತ್ರ",
     "editDetails": "ತೋಟದ ವಿವರಗಳನ್ನು ಸಂಪಾದಿಸಿ",
+    "deleteFarm": "ತೋಟವನ್ನು ಅಳಿಸಿ",
     "fields": {
       "title": "ಜಮೀನುಗಳು",
       "addField": "ಜಮೀನು ಸೇರಿಸಿ",
