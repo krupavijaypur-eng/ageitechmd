@@ -1,5 +1,4 @@
-
-"use client";
+'use client';
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -22,7 +21,6 @@ import { Loader2, ArrowRightLeft, Store, Users, ShoppingBag, Globe, Handshake, I
 import { useToast } from "@/hooks/use-toast";
 import { useTranslation } from "@/hooks/use-translation";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 
 const formSchema = z.object({
   crop: z.string().min(2, "Crop name is required."),

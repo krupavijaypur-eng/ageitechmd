@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -198,7 +197,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
                   <DialogFooter className="flex-col sm:flex-row gap-2 pt-4">
                   {farm && (
                       <Button type="button" variant="destructive" className="w-full sm:w-auto sm:mr-auto" onClick={() => setDeleteAlertOpen(true)}>
-                          <Trash2 className="mr-2 h-4 w-4" /> {t('farm.deleteFarm')}
+                          <Trash2 className="mr-2 h-4 w-4" /> Delete Farm
                       </Button>
                   )}
                   <div className="flex flex-col-reverse sm:flex-row gap-2 w-full sm:w-auto">

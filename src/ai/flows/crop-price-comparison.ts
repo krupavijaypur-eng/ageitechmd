@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -13,9 +12,9 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const CropPriceComparisonInputSchema = z.object({
-  crop: z.string().describe('The crop for which to compare prices.'),
-  state: z.string().describe('The state in India.'),
-  district: z.string().describe('The district in India.'),
+  crop: z.string().min(2).describe('The crop for which to compare prices.'),
+  state: z.string().min(2).describe('The state in India.'),
+  district: z.string().min(2).describe('The district in India.'),
 });
 export type CropPriceComparisonInput = z.infer<typeof CropPriceComparisonInputSchema>;
 
@@ -56,7 +55,8 @@ const cropPriceComparisonPrompt = ai.definePrompt({
   State: {{{state}}}
   District: {{{district}}}
 
-  Ensure prices are realistic and reflect current trends in the Indian agricultural sector for late 2024 / early 2025.
+  Ensure prices are realistic and reflect current trends in the Indian agricultural sector for late 2024 / early 2025. All prices should be in Indian Rupees (INR).
+  
   Format your response as a structured JSON object.`,
 });
 
