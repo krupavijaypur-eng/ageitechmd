@@ -28,7 +28,7 @@ import { type Farm } from './page';
 import { useToast } from '@/hooks/use-toast';
 import { useEffect, useState } from 'react';
 import { useTranslation } from '@/hooks/use-translation';
-import { Trash2 } from 'lucide-react';
+import { Trash2, Loader2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -59,6 +59,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
   const { toast } = useToast();
   const { t } = useTranslation();
   const [isDeleteAlertOpen, setDeleteAlertOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -93,6 +94,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (!firestore) return;
+    setIsSubmitting(true);
 
     try {
       if (farm) {
@@ -108,8 +110,9 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
       }
       setIsOpen(false);
     } catch (error) {
-      console.error('Error saving farm details: ', error);
       toast({ variant: 'destructive', title: 'Error', description: 'Could not save farm details.' });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -122,7 +125,6 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
         toast({ title: 'Farm Deleted', description: 'Your farm has been successfully deleted.' });
         setIsOpen(false);
     } catch (error) {
-        console.error('Error deleting farm: ', error);
         toast({ variant: 'destructive', title: 'Error', description: 'Could not delete the farm.' });
     } finally {
         setDeleteAlertOpen(false);
@@ -203,7 +205,10 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
                       <Button type="button" variant="outline" onClick={() => setIsOpen(false)} className="w-full sm:w-auto">
                           Cancel
                       </Button>
-                      <Button type="submit" className="w-full sm:w-auto">{farm ? 'Save Changes' : 'Create Farm'}</Button>
+                      <Button type="submit" className="w-full sm:w-auto" disabled={isSubmitting}>
+                        {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {farm ? 'Save Changes' : 'Create Farm'}
+                      </Button>
                   </div>
                   </DialogFooter>
               </form>
@@ -216,7 +221,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
               <AlertDialogHeader>
               <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
               <AlertDialogDescription>
-                  This action cannot be undone. This will permanently delete your farm and its records.
+                  This action cannot be undone. This will permanently delete your farm and all its associated data (fields, harvests).
               </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
