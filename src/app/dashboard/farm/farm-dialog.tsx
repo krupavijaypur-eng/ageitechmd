@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -220,7 +221,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
               <AlertDialogHeader>
               <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
               <AlertDialogDescription>
-                  This action cannot be undone. This will permanently delete your farm and all its associated data (fields, harvests).
+                  This action cannot be undone. This will permanently delete your farm and all its associated data.
               </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

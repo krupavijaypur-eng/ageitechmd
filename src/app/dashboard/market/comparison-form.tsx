@@ -1,32 +1,16 @@
+
 'use client';
 
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-
-import { getCropPriceComparison, type CropPriceComparisonOutput } from "@/ai/flows/crop-price-comparison";
+import { useState, useMemo } from "react";
+import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { collection, query, orderBy, where, CollectionReference, Query } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Loader2, ArrowRightLeft, Store, Users, ShoppingBag, Globe, Handshake, Info } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
-import { useTranslation } from "@/hooks/use-translation";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-
-const formSchema = z.object({
-  crop: z.string().min(2, "Crop name is required."),
-  state: z.string().min(2, "State is required."),
-  district: z.string().min(2, "District is required."),
-});
+import { Badge } from "@/components/ui/badge";
+import { Loader2, ArrowRightLeft, Store, Users, Globe, Handshake, ShoppingBag, Info, SlidersHorizontal } from "lucide-react";
+import { useTranslation } from "@/hooks/use-translation";
 
 const channelIcons: Record<string, any> = {
   "APMC": Store,
@@ -37,37 +21,58 @@ const channelIcons: Record<string, any> = {
 };
 
 export function ComparisonForm() {
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<CropPriceComparisonOutput | null>(null);
-  const { toast } = useToast();
+  const firestore = useFirestore();
   const { t } = useTranslation();
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      crop: "",
-      state: "",
-      district: "",
-    },
-  });
+  const [selectedState, setSelectedState] = useState<string>("");
+  const [selectedDistrict, setSelectedDistrict] = useState<string>("");
+  const [selectedCrop, setSelectedCrop] = useState<string>("");
+  const [sortBy, setSortBy] = useState<string>("price-desc");
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    setLoading(true);
-    setResult(null);
-    try {
-      const comparison = await getCropPriceComparison(values);
-      setResult(comparison);
-    } catch (error) {
-      console.error(error);
-      toast({
-        variant: "destructive",
-        title: t('market.comparison.error.title'),
-        description: t('market.comparison.error.description'),
-      });
-    } finally {
-      setLoading(false);
+  // 1. Fetch States
+  const statesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, "states");
+  }, [firestore]);
+  const { data: states, isLoading: loadingStates } = useCollection(statesQuery);
+
+  // 2. Fetch Districts for selected State
+  const districtsQuery = useMemoFirebase(() => {
+    if (!firestore || !selectedState) return null;
+    return collection(firestore, `states/${selectedState}/districts`);
+  }, [firestore, selectedState]);
+  const { data: districts, isLoading: loadingDistricts } = useCollection(districtsQuery);
+
+  // 3. Fetch Crops
+  const cropsQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, "crops");
+  }, [firestore]);
+  const { data: crops, isLoading: loadingCrops } = useCollection(cropsQuery);
+
+  // 4. Fetch Market Prices for selected District and Crop
+  const marketPricesQuery = useMemoFirebase(() => {
+    if (!firestore || !selectedState || !selectedDistrict || !selectedCrop) return null;
+    const path = `states/${selectedState}/districts/${selectedDistrict}/crops/${selectedCrop}/marketPrices`;
+    
+    let baseQuery: CollectionReference | Query = collection(firestore, path);
+    
+    if (sortBy === "price-desc") {
+      baseQuery = query(baseQuery, orderBy("pricePerQuintal", "desc"));
+    } else if (sortBy === "date-desc") {
+      baseQuery = query(baseQuery, orderBy("lastUpdated", "desc"));
     }
-  }
+    
+    return baseQuery;
+  }, [firestore, selectedState, selectedDistrict, selectedCrop, sortBy]);
+
+  const { data: marketPrices, isLoading: loadingPrices } = useCollection(marketPricesQuery);
+
+  const resetSelection = () => {
+    setSelectedState("");
+    setSelectedDistrict("");
+    setSelectedCrop("");
+  };
 
   return (
     <div className="space-y-6">
@@ -80,118 +85,148 @@ export function ComparisonForm() {
           <CardDescription>{t('market.comparison.form.description')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <FormField
-                  control={form.control}
-                  name="crop"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('market.comparison.form.crop.label')}</FormLabel>
-                      <FormControl>
-                        <Input placeholder={t('market.comparison.form.crop.placeholder')} {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="state"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('market.comparison.form.state.label')}</FormLabel>
-                      <FormControl>
-                        <Input placeholder={t('market.comparison.form.state.placeholder')} {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="district"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t('market.comparison.form.district.label')}</FormLabel>
-                      <FormControl>
-                        <Input placeholder={t('market.comparison.form.district.placeholder')} {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <Button type="submit" disabled={loading} className="w-full md:w-auto">
-                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {t('market.comparison.form.submit')}
-              </Button>
-            </form>
-          </Form>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {/* State Selection */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">{t('market.comparison.form.state.label')}</label>
+              <Select value={selectedState} onValueChange={(val) => { setSelectedState(val); setSelectedDistrict(""); }}>
+                <SelectTrigger>
+                  <SelectValue placeholder={loadingStates ? "Loading..." : t('market.comparison.form.state.placeholder')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {states?.map((s) => (
+                    <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* District Selection */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">{t('market.comparison.form.district.label')}</label>
+              <Select 
+                value={selectedDistrict} 
+                onValueChange={setSelectedDistrict} 
+                disabled={!selectedState || loadingDistricts}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder={loadingDistricts ? "Loading..." : t('market.comparison.form.district.placeholder')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {districts?.map((d) => (
+                    <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Crop Selection */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium">{t('market.comparison.form.crop.label')}</label>
+              <Select value={selectedCrop} onValueChange={setSelectedCrop}>
+                <SelectTrigger>
+                  <SelectValue placeholder={loadingCrops ? "Loading..." : t('market.comparison.form.crop.placeholder')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {crops?.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="flex justify-end mt-4">
+            <Button variant="ghost" size="sm" onClick={resetSelection}>
+              {t('market.comparison.form.reset')}
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
-      {loading && (
-        <div className="flex justify-center items-center p-12 rounded-lg border bg-card">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
-            <p className="ml-4 text-lg font-medium text-muted-foreground">{t('market.comparison.form.loading')}</p>
-        </div>
-      )}
+      {/* Results Section */}
+      {selectedState && selectedDistrict && selectedCrop && (
+        <div className="space-y-4 animate-in fade-in-50">
+          <div className="flex items-center justify-between gap-4 flex-wrap">
+            <h3 className="text-lg font-semibold">{t('market.comparison.result.title')}</h3>
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
+              <Select value={sortBy} onValueChange={setSortBy}>
+                <SelectTrigger className="w-[180px] h-8">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="price-desc">{t('market.comparison.filter.highestPrice')}</SelectItem>
+                  <SelectItem value="date-desc">{t('market.comparison.filter.latestUpdate')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
 
-      {result && (
-        <div className="space-y-6 animate-in fade-in-50 slide-in-from-bottom-5">
           <Card className="border-primary/20 shadow-md">
-            <CardHeader className="bg-primary/5">
-              <CardTitle className="text-xl">{t('market.comparison.result.title')} for {result.crop}</CardTitle>
-              <CardDescription>{result.location}</CardDescription>
-            </CardHeader>
-            <CardContent className="pt-6">
+            <CardContent className="p-0">
               <div className="rounded-md border overflow-hidden">
                 <Table>
                   <TableHeader>
-                    <TableRow className="bg-muted/50 hover:bg-muted/50">
-                      <TableHead className="w-[200px]">{t('market.comparison.result.channel')}</TableHead>
+                    <TableRow className="bg-muted/50">
+                      <TableHead>{t('market.comparison.result.channel')}</TableHead>
+                      <TableHead>{t('market.comparison.result.buyer')}</TableHead>
                       <TableHead>{t('market.comparison.result.price')}</TableHead>
-                      <TableHead className="hidden md:table-cell">{t('market.comparison.result.details')}</TableHead>
+                      <TableHead className="hidden md:table-cell">{t('market.comparison.result.updated')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {result.comparisons.map((item, index) => {
-                      const Icon = channelIcons[item.channel] || Info;
-                      return (
-                        <TableRow key={index} className="hover:bg-muted/30">
-                          <TableCell className="font-medium">
-                            <div className="flex items-center gap-2">
-                              <div className="p-1.5 rounded-full bg-primary/10 text-primary">
-                                <Icon className="h-4 w-4" />
+                    {loadingPrices ? (
+                      <TableRow>
+                        <TableCell colSpan={4} className="h-24 text-center">
+                          <Loader2 className="h-6 w-6 animate-spin mx-auto text-primary" />
+                        </TableCell>
+                      </TableRow>
+                    ) : marketPrices && marketPrices.length > 0 ? (
+                      marketPrices.map((item) => {
+                        const Icon = channelIcons[item.marketType] || Info;
+                        return (
+                          <TableRow key={item.id} className="hover:bg-muted/30">
+                            <TableCell>
+                              <div className="flex items-center gap-2">
+                                <div className="p-1.5 rounded-full bg-primary/10 text-primary">
+                                  <Icon className="h-4 w-4" />
+                                </div>
+                                <div className="flex flex-col">
+                                  <span className="font-medium">{item.marketType}</span>
+                                  <span className="text-[10px] text-muted-foreground md:hidden">
+                                    {new Date(item.lastUpdated).toLocaleDateString()}
+                                  </span>
+                                </div>
                               </div>
-                              {item.channel}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <span className="text-lg font-bold text-primary">{item.price}</span>
-                          </TableCell>
-                          <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
-                            {item.description}
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
+                            </TableCell>
+                            <TableCell>
+                                <div className="flex flex-col">
+                                    <span className="text-sm font-medium">{item.buyerName}</span>
+                                    <span className="text-xs text-muted-foreground">{item.sourceName}</span>
+                                </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex flex-col">
+                                <span className="text-lg font-bold text-primary">₹{item.pricePerQuintal}</span>
+                                <span className="text-[10px] text-muted-foreground">/ quintal</span>
+                              </div>
+                            </TableCell>
+                            <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
+                              {new Date(item.lastUpdated).toLocaleDateString()}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
+                          {t('market.comparison.result.noData')}
+                        </TableCell>
+                      </TableRow>
+                    )}
                   </TableBody>
                 </Table>
-              </div>
-              
-              <div className="mt-8 p-4 rounded-lg bg-accent/10 border border-accent/20">
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-full bg-accent text-accent-foreground mt-1">
-                    <Info className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-lg mb-1">{t('market.comparison.result.recommendation')}</h4>
-                    <p className="text-muted-foreground">{result.recommendation}</p>
-                  </div>
-                </div>
               </div>
             </CardContent>
           </Card>

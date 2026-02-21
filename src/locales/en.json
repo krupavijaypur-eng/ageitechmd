@@ -1,3 +1,4 @@
+
 {
   "appName": "CropAssist AI",
   "poweredBy": "Powered by Generative AI",
@@ -125,33 +126,33 @@
     },
     "comparison": {
       "form": {
-        "title": "Market Comparison Tools",
-        "description": "Compare prices across APMC, private buyers, e-NAM, and more across all districts in India.",
+        "title": "All-India Price Comparison",
+        "description": "Real-time comparison across APMC, e-NAM, private buyers, and more.",
+        "reset": "Reset Filters",
         "crop": {
-          "label": "Crop Name",
-          "placeholder": "e.g., Onion, Rice, Tomato"
+          "label": "Select Crop",
+          "placeholder": "Choose a crop"
         },
         "state": {
-          "label": "State",
-          "placeholder": "e.g., Karnataka"
+          "label": "Select State",
+          "placeholder": "Choose a state"
         },
         "district": {
-          "label": "District",
-          "placeholder": "e.g., Dharwad"
-        },
-        "submit": "Compare Market Prices",
-        "loading": "Analyzing market channels..."
+          "label": "Select District",
+          "placeholder": "Choose a district"
+        }
+      },
+      "filter": {
+        "highestPrice": "Highest Price First",
+        "latestUpdate": "Recently Updated"
       },
       "result": {
-        "title": "Market Channel Comparison",
-        "channel": "Channel",
-        "price": "Estimated Price (INR)",
-        "details": "Details & Rationale",
-        "recommendation": "Expert Recommendation"
-      },
-      "error": {
-        "title": "Analysis Failed",
-        "description": "We couldn't retrieve price comparison data at this time. Please try again."
+        "title": "Market Channel Comparisons",
+        "channel": "Market Type",
+        "buyer": "Buyer / Market Name",
+        "price": "Price",
+        "updated": "Last Updated",
+        "noData": "No market price data found for the selected combination."
       }
     }
   },
@@ -200,7 +201,7 @@
       },
       "description": {
         "label": "Problem Description",
-        "placeholder": "e.g., The leaves are turning yellow and have brown spots. I also see small white insects on the underside of the leaves.",
+        "placeholder": "e.g., The leaves are turning yellow and have brown spots.",
         "description": "Describe the symptoms you've observed."
       },
       "submit": "Diagnose Plant",
