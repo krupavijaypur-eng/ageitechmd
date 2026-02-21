@@ -1,9 +1,197 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
+
+    /**
+     * CORE PHILOSOPHY
+     * This ruleset enforces a strict User-Ownership model for all personal agricultural data while 
+     * providing a Public Read-Only model for market data, crops, and geographical information.
+     * 
+     * DATA STRUCTURE
+     * 1. Private Data: Nested under /users/{farmerId}/... to ensure clear ownership boundaries.
+     * 2. Shared/Public Data: Located in top-level collections (crops, states, marketPricePredictions).
+     * 3. Market Pricing: Hierarchically structured under /states/.../districts/.../crops/.../marketPrices.
+     * 
+     * KEY SECURITY DECISIONS
+     * - Authorization Independence: Documents use denormalized IDs (e.g., farmerId, farmId) to allow 
+     *   fast, isolated security checks without performing expensive get() lookups on parent documents.
+     * - Write Access: Users are strictly forbidden from modifying market data, which is reserved 
+     *   for system-level updates (Cloud Functions/Admin SDK).
+     * - Prototyping Flexibility: Data types and full schemas are not validated to allow rapid 
+     *   iteration on the data model, focusing only on relational integrity and ownership.
+     */
+
+    // --- Global Helper Functions ---
+
+    /** Checks if the user is authenticated. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** Checks if the authenticated user's UID matches the provided ID. */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /** Checks if the user is the owner of an existing document. */
+    function isExistingOwner(userId) {
+      return isOwner(userId) && resource != null;
+    }
+
+    // --- User Profile and Private Data ---
+
+    /**
+     * @description Rules for individual farmer profiles.
+     * @path /users/{farmerId}
+     * @allow (create, get, list, update) if UID matches farmerId.
+     * @deny (delete) if not admin (profiles typically preserved).
+     * @principle Enforces root-level ownership and UID-to-Document-ID mapping.
+     */
+    match /users/{farmerId} {
+      allow get, list: if isOwner(farmerId);
+      allow create: if isOwner(farmerId) && request.resource.data.id == farmerId;
+      allow update: if isExistingOwner(farmerId) && request.resource.data.id == resource.data.id;
+      allow delete: if false; // Profiles are historically significant
+    }
+
+    /**
+     * @description Rules for farms owned by a farmer.
+     * @path /users/{farmerId}/farms/{farmId}
+     * @allow (all) if farmer owns the parent path.
+     * @deny (any) if farmerId in path doesn't match auth UID.
+     * @principle Path-based authorization for nested resources.
+     */
+    match /users/{farmerId}/farms/{farmId} {
+      allow get, list: if isOwner(farmerId);
+      allow create: if isOwner(farmerId) && request.resource.data.farmerId == farmerId;
+      allow update: if isExistingOwner(farmerId) && request.resource.data.farmerId == resource.data.farmerId;
+      allow delete: if isExistingOwner(farmerId);
+    }
+
+    /**
+     * @description Rules for fields within a farm.
+     * @path /users/{farmerId}/farms/{farmId}/fields/{fieldId}
+     * @allow (all) if farmer owns the tree.
+     * @deny (any) if UID does not match.
+     * @principle Deeply nested ownership verification.
+     */
+    match /users/{farmerId}/farms/{farmId}/fields/{fieldId} {
+      allow get, list: if isOwner(farmerId);
+      allow create: if isOwner(farmerId) && request.resource.data.farmId == farmId;
+      allow update: if isExistingOwner(farmerId) && request.resource.data.farmId == resource.data.farmId;
+      allow delete: if isExistingOwner(farmerId);
+    }
+
+    /**
+     * @description Rules for soil analysis reports.
+     * @path /users/{farmerId}/farms/{farmId}/fields/{fieldId}/soilAnalyses/{soilAnalysisId}
+     * @allow (all) if farmer owns the tree.
+     * @principle Relational integrity between soil analysis and the field.
+     */
+    match /users/{farmerId}/farms/{farmId}/fields/{fieldId}/soilAnalyses/{soilAnalysisId} {
+      allow get, list: if isOwner(farmerId);
+      allow create: if isOwner(farmerId) && request.resource.data.fieldId == fieldId;
+      allow update: if isExistingOwner(farmerId) && request.resource.data.fieldId == resource.data.fieldId;
+      allow delete: if isExistingOwner(farmerId);
+    }
+
+    /**
+     * @description Rules for AI crop recommendations.
+     * @path /users/{farmerId}/farms/{farmId}/fields/{fieldId}/cropRecommendations/{cropRecommendationId}
+     * @allow (all) if farmer owns the tree.
+     * @principle Ownership of AI-generated insights.
+     */
+    match /users/{farmerId}/farms/{farmId}/fields/{fieldId}/cropRecommendations/{cropRecommendationId} {
+      allow get, list: if isOwner(farmerId);
+      allow create: if isOwner(farmerId) && request.resource.data.fieldId == fieldId;
+      allow update: if isExistingOwner(farmerId) && request.resource.data.fieldId == resource.data.fieldId;
+      allow delete: if isExistingOwner(farmerId);
+    }
+
+    /**
+     * @description Rules for farmer search history.
+     * @path /users/{farmerId}/searchHistory/{searchHistoryId}
+     * @allow (create, get, list) for the farmer.
+     * @deny (update, delete) if requested by another user.
+     * @principle Secures private search telemetry for personalized recommendations.
+     */
+    match /users/{farmerId}/searchHistory/{searchHistoryId} {
+      allow get, list: if isOwner(farmerId);
+      allow create: if isOwner(farmerId) && request.resource.data.farmerId == farmerId;
+      allow update: if isExistingOwner(farmerId) && request.resource.data.farmerId == resource.data.farmerId;
+      allow delete: if isExistingOwner(farmerId);
+    }
+
+    /**
+     * @description Rules for business proposals.
+     * @path /users/{farmerId}/businessProposals/{businessProposalId}
+     * @allow (all) for the specific farmer.
+     * @principle Secures financial and strategic projections.
+     */
+    match /users/{farmerId}/businessProposals/{businessProposalId} {
+      allow get, list: if isOwner(farmerId);
+      allow create: if isOwner(farmerId) && request.resource.data.farmerId == farmerId;
+      allow update: if isExistingOwner(farmerId) && request.resource.data.farmerId == resource.data.farmerId;
+      allow delete: if isExistingOwner(farmerId);
+    }
+
+    // --- Global Reference Data (Read-Only for Users) ---
+
+    /**
+     * @description Rules for global crop data.
+     * @path /crops/{cropId}
+     * @allow (get, list) if signed in.
+     * @deny (write) for all users (system managed).
+     * @principle Public catalog with restricted management.
+     */
+    match /crops/{cropId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Rules for states.
+     * @path /states/{stateId}
+     * @allow (get, list) if signed in.
+     * @principle Public geographical reference data.
+     */
+    match /states/{stateId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Rules for districts within a state.
+     * @path /states/{stateId}/districts/{districtId}
+     * @allow (get, list) if signed in.
+     * @principle Hierarchical geographical reference data.
+     */
+    match /states/{stateId}/districts/{districtId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Rules for AI-generated market price predictions.
+     * @path /marketPricePredictions/{marketPricePredictionId}
+     * @allow (get, list) if signed in.
+     * @principle Read-only access to global market insights.
+     */
+    match /marketPricePredictions/{marketPricePredictionId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Rules for the All-India Crop Price Comparison feature.
+     * @path /states/{stateId}/districts/{districtId}/crops/{cropId}/marketPrices/{marketPriceId}
+     * @allow (get, list) if signed in.
+     * @deny (write) for all users (Managed by Cloud Functions fetching from APMC/APIs).
+     * @principle Public real-time price comparison data.
+     */
+    match /states/{stateId}/districts/{districtId}/crops/{cropId}/marketPrices/{marketPriceId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if false;
     }
   }
 }
