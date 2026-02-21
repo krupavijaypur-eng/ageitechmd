@@ -1,9 +1,8 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, Leaf, LineChart, FileText, Tractor, Bot, Bug } from "lucide-react";
+import { LayoutGrid, Leaf, LineChart, Tractor, Bot, Bug } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation.tsx";
 
 import {
@@ -22,7 +21,6 @@ const links = [
   { nameKey: "nav.recommendations", href: "/dashboard/recommendations", icon: Leaf },
   { nameKey: "nav.marketPrices", href: "/dashboard/market", icon: LineChart },
   { nameKey: "nav.diagnosis", href: "/dashboard/diagnosis", icon: Bug },
-  { nameKey: "nav.businessProposal", href: "/dashboard/proposal", icon: FileText },
   { nameKey: "nav.myFarm", href: "/dashboard/farm", icon: Tractor },
 ];
 

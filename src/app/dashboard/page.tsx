@@ -1,10 +1,9 @@
-
 "use client";
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowRight, Leaf, LineChart, FileText, Tractor, Bug } from "lucide-react";
+import { ArrowRight, Leaf, LineChart, Tractor, Bug } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation";
 
 const features = [
@@ -27,12 +26,6 @@ const features = [
         href: "/dashboard/diagnosis",
     },
     {
-        icon: FileText,
-        titleKey: "dashboard.features.proposal.title",
-        descriptionKey: "dashboard.features.proposal.description",
-        href: "/dashboard/proposal",
-    },
-    {
         icon: Tractor,
         titleKey: "dashboard.features.farm.title",
         descriptionKey: "dashboard.features.farm.description",
@@ -53,7 +46,7 @@ export default function DashboardPage() {
                 </CardHeader>
             </Card>
 
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
                 {features.map((feature) => (
                     <Card key={feature.titleKey} className="flex flex-col hover:shadow-lg transition-shadow">
                         <CardHeader>
