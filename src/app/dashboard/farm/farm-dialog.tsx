@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -117,7 +116,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
                     <FormItem>
                     <FormLabel>Farm Name</FormLabel>
                     <FormControl>
-                        <Input placeholder="e.g., Sunny Meadows" {...field} />
+                        <Input placeholder="e.g., My Farm" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>

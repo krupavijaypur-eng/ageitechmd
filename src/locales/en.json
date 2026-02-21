@@ -1,4 +1,3 @@
-
 {
   "appName": "CropAssist AI",
   "poweredBy": "Powered by Generative AI",
@@ -93,8 +92,12 @@
     }
   },
   "market": {
-    "title": "Market Price Prediction",
-    "description": "Get future price predictions for your crops. This tool helps you decide what to plant and when to sell for maximum profit.",
+    "title": "Market Analysis",
+    "description": "Get future price predictions and compare market prices across different channels in India.",
+    "tabs": {
+      "prediction": "Price Prediction",
+      "comparison": "Price Comparison"
+    },
     "form": {
       "title": "Prediction Inputs",
       "crop": {
@@ -124,6 +127,37 @@
       "predictedPrice": "Predicted Price",
       "confidence": "Confidence",
       "factors": "Influencing Factors"
+    },
+    "comparison": {
+      "form": {
+        "title": "Market Comparison Tools",
+        "description": "Compare prices across APMC, private buyers, e-NAM, and more across all districts in India.",
+        "crop": {
+          "label": "Crop Name",
+          "placeholder": "e.g., Onion, Rice, Tomato"
+        },
+        "state": {
+          "label": "State",
+          "placeholder": "e.g., Karnataka"
+        },
+        "district": {
+          "label": "District",
+          "placeholder": "e.g., Dharwad"
+        },
+        "submit": "Compare Market Prices",
+        "loading": "Analyzing market channels..."
+      },
+      "result": {
+        "title": "Market Channel Comparison",
+        "channel": "Channel",
+        "price": "Estimated Price (INR)",
+        "details": "Details & Rationale",
+        "recommendation": "Expert Recommendation"
+      },
+      "error": {
+        "title": "Analysis Failed",
+        "description": "We couldn't retrieve price comparison data at this time. Please try again."
+      }
     }
   },
   "proposal": {
