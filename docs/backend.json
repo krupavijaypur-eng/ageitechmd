@@ -1,10 +1,11 @@
+
 {
   "entities": {
     "FarmerProfile": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "FarmerProfile",
       "type": "object",
-      "description": "Manages a farmer's personal information, contact details, and links to their managed farms and search history for personalized recommendations.",
+      "description": "Manages a farmer's personal information, contact details, and links to their managed farms and search history.",
       "properties": {
         "id": {
           "type": "string",
@@ -25,14 +26,14 @@
         },
         "farmIds": {
           "type": "array",
-          "description": "References to the farms managed by this farmer. (Relationship: FarmerProfile 1:N Farm)",
+          "description": "References to the farms managed by this farmer.",
           "items": {
             "type": "string"
           }
         },
         "searchHistoryIds": {
           "type": "array",
-          "description": "References to the market price search history entries made by this farmer. (Relationship: FarmerProfile 1:N SearchHistory)",
+          "description": "References to the market price search history entries.",
           "items": {
             "type": "string"
           }
@@ -48,7 +49,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Farm",
       "type": "object",
-      "description": "Represents a single farm unit owned or managed by a farmer, including its location and basic details.",
+      "description": "Represents a single farm unit owned or managed by a farmer.",
       "properties": {
         "id": {
           "type": "string",
@@ -56,26 +57,19 @@
         },
         "farmerId": {
           "type": "string",
-          "description": "Reference to the FarmerProfile who owns or manages this farm. (Relationship: FarmerProfile 1:N Farm)"
+          "description": "Reference to the FarmerProfile who owns or manages this farm."
         },
         "name": {
           "type": "string",
-          "description": "A user-friendly name for the farm (e.g., 'Green Valley Farm')."
+          "description": "A user-friendly name for the farm."
         },
         "locationDescription": {
           "type": "string",
-          "description": "A textual description of the farm's location (e.g., 'Near XYZ village, ABC district')."
+          "description": "A textual description of the farm's location."
         },
         "areaAcres": {
           "type": "number",
           "description": "The total area of the farm in acres."
-        },
-        "fieldIds": {
-          "type": "array",
-          "description": "References to the fields that are part of this farm. (Relationship: Farm 1:N Field)",
-          "items": {
-            "type": "string"
-          }
         }
       },
       "required": [
@@ -90,7 +84,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Field",
       "type": "object",
-      "description": "Represents an individual plot or section within a farm, used for tracking specific crop cycles and soil data.",
+      "description": "Represents an individual plot or section within a farm.",
       "properties": {
         "id": {
           "type": "string",
@@ -98,109 +92,29 @@
         },
         "farmId": {
           "type": "string",
-          "description": "Reference to the Farm this field belongs to. (Relationship: Farm 1:N Field)"
+          "description": "Reference to the Farm this field belongs to."
         },
         "name": {
           "type": "string",
-          "description": "A user-friendly name or identifier for the field (e.g., 'North Field', 'Plot A')."
+          "description": "A user-friendly name or identifier for the field."
         },
         "cropPlantedId": {
           "type": "string",
-          "description": "Reference to the Crop currently or last planted in this field. (Relationship: Crop 1:N Field)"
-        },
-        "plantingDate": {
-          "type": "string",
-          "description": "The date when the crop was planted in this field.",
-          "format": "date-time"
-        },
-        "harvestDate": {
-          "type": "string",
-          "description": "The date when the crop was harvested from this field.",
-          "format": "date-time"
-        },
-        "yieldQuantity": {
-          "type": "number",
-          "description": "The quantity of crop harvested from this field for the current cycle."
-        },
-        "yieldUnit": {
-          "type": "string",
-          "description": "The unit of measurement for the yield quantity (e.g., 'quintals', 'kg')."
-        },
-        "soilAnalysisId": {
-          "type": "string",
-          "description": "Reference to the latest SoilAnalysis report for this field. (Relationship: SoilAnalysis 1:1 Field)"
+          "description": "Reference to the Crop currently or last planted."
         }
       },
       "required": [
         "id",
         "farmId",
         "name",
-        "cropPlantedId",
-        "plantingDate",
-        "soilAnalysisId"
-      ]
-    },
-    "SoilAnalysis": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "SoilAnalysis",
-      "type": "object",
-      "description": "Stores detailed results from a soil testing report for a specific agricultural field.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the SoilAnalysis entity."
-        },
-        "fieldId": {
-          "type": "string",
-          "description": "Reference to the Field for which this soil analysis was performed. (Relationship: Field 1:1 SoilAnalysis)"
-        },
-        "analysisDate": {
-          "type": "string",
-          "description": "The date when the soil analysis was conducted.",
-          "format": "date-time"
-        },
-        "phLevel": {
-          "type": "number",
-          "description": "The pH level of the soil, indicating acidity or alkalinity."
-        },
-        "nitrogenLevel": {
-          "type": "number",
-          "description": "The nitrogen content in the soil (e.g., in ppm or mg/kg)."
-        },
-        "phosphorusLevel": {
-          "type": "number",
-          "description": "The phosphorus content in the soil (e.g., in ppm or mg/kg)."
-        },
-        "potassiumLevel": {
-          "type": "number",
-          "description": "The potassium content in the soil (e.g., in ppm or mg/kg)."
-        },
-        "organicMatterPercentage": {
-          "type": "number",
-          "description": "The percentage of organic matter present in the soil."
-        },
-        "recommendations": {
-          "type": "string",
-          "description": "Specific recommendations based on the soil analysis report, often provided by the testing lab."
-        }
-      },
-      "required": [
-        "id",
-        "fieldId",
-        "analysisDate",
-        "phLevel",
-        "nitrogenLevel",
-        "phosphorusLevel",
-        "potassiumLevel",
-        "organicMatterPercentage",
-        "recommendations"
+        "cropPlantedId"
       ]
     },
     "Crop": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Crop",
       "type": "object",
-      "description": "Defines general information and optimal growing conditions for various agricultural crops.",
+      "description": "Defines general information for various agricultural crops.",
       "properties": {
         "id": {
           "type": "string",
@@ -208,224 +122,11 @@
         },
         "name": {
           "type": "string",
-          "description": "The common name of the crop (e.g., 'Wheat', 'Rice')."
-        },
-        "scientificName": {
-          "type": "string",
-          "description": "The scientific or botanical name of the crop."
-        },
-        "description": {
-          "type": "string",
-          "description": "A general description of the crop, including its uses and characteristics."
-        },
-        "optimalPhMin": {
-          "type": "number",
-          "description": "The minimum optimal pH level for growing this crop."
-        },
-        "optimalPhMax": {
-          "type": "number",
-          "description": "The maximum optimal pH level for growing this crop."
-        },
-        "optimalTemperatureMinCelsius": {
-          "type": "number",
-          "description": "The minimum optimal temperature in Celsius for growing this crop."
-        },
-        "optimalTemperatureMaxCelsius": {
-          "type": "number",
-          "description": "The maximum optimal temperature in Celsius for growing this crop."
-        },
-        "growingSeasonMonths": {
-          "type": "array",
-          "description": "An array of months indicating the typical growing season for this crop.",
-          "items": {
-            "type": "string"
-          }
+          "description": "The common name of the crop."
         }
       },
       "required": [
         "id",
-        "name",
-        "scientificName",
-        "optimalPhMin",
-        "optimalPhMax",
-        "optimalTemperatureMinCelsius",
-        "optimalTemperatureMaxCelsius"
-      ]
-    },
-    "CropRecommendation": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "CropRecommendation",
-      "type": "object",
-      "description": "Stores AI-generated suggestions for the best crops to plant based on various factors like soil analysis and market trends.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the CropRecommendation entity."
-        },
-        "fieldId": {
-          "type": "string",
-          "description": "Reference to the Field for which this crop recommendation is made. (Relationship: Field 1:N CropRecommendation)"
-        },
-        "recommendedCropId": {
-          "type": "string",
-          "description": "Reference to the Crop that is being recommended. (Relationship: Crop 1:N CropRecommendation)"
-        },
-        "recommendationDate": {
-          "type": "string",
-          "description": "The date when this crop recommendation was generated.",
-          "format": "date-time"
-        },
-        "reasoning": {
-          "type": "string",
-          "description": "AI-generated explanation or justification for the crop recommendation."
-        },
-        "projectedProfitIncreasePercentage": {
-          "type": "number",
-          "description": "The estimated percentage increase in profit if the recommended crop is planted."
-        }
-      },
-      "required": [
-        "id",
-        "fieldId",
-        "recommendedCropId",
-        "recommendationDate",
-        "reasoning",
-        "projectedProfitIncreasePercentage"
-      ]
-    },
-    "MarketPricePrediction": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "MarketPricePrediction",
-      "type": "object",
-      "description": "Stores AI-generated predictions for future market prices of specific crops in certain regions.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the MarketPricePrediction entity."
-        },
-        "cropId": {
-          "type": "string",
-          "description": "Reference to the Crop for which the price is predicted. (Relationship: Crop 1:N MarketPricePrediction)"
-        },
-        "districtId": {
-          "type": "string",
-          "description": "Reference to the District for which the price is predicted. (Relationship: District 1:N MarketPricePrediction)"
-        },
-        "predictionDate": {
-          "type": "string",
-          "description": "The date when this market price prediction was generated.",
-          "format": "date-time"
-        },
-        "predictedPricePerQuintal": {
-          "type": "number",
-          "description": "The predicted market price per quintal for the specified crop."
-        },
-        "predictionHorizonDays": {
-          "type": "number",
-          "description": "The number of days into the future for which the price is predicted (e.g., 30, 90)."
-        },
-        "confidenceScorePercentage": {
-          "type": "number",
-          "description": "A confidence score (0-100%) indicating the reliability of the prediction."
-        }
-      },
-      "required": [
-        "id",
-        "cropId",
-        "districtId",
-        "predictionDate",
-        "predictedPricePerQuintal",
-        "predictionHorizonDays",
-        "confidenceScorePercentage"
-      ]
-    },
-    "BusinessProposal": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "BusinessProposal",
-      "type": "object",
-      "description": "Stores AI-generated business proposals showcasing projected profit increases based on crop recommendations and market insights.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the BusinessProposal entity."
-        },
-        "farmerId": {
-          "type": "string",
-          "description": "Reference to the FarmerProfile for whom this business proposal is generated. (Relationship: FarmerProfile 1:N BusinessProposal)"
-        },
-        "proposalDate": {
-          "type": "string",
-          "description": "The date when this business proposal was generated.",
-          "format": "date-time"
-        },
-        "title": {
-          "type": "string",
-          "description": "The title of the business proposal."
-        },
-        "summary": {
-          "type": "string",
-          "description": "A brief summary or executive overview of the proposal."
-        },
-        "projectedProfitScenarioDetails": {
-          "type": "string",
-          "description": "Detailed description of the projected profit increases and financial scenarios."
-        },
-        "linkedRecommendationId": {
-          "type": "string",
-          "description": "Optional reference to the CropRecommendation that inspired this business proposal. (Relationship: CropRecommendation 1:1 BusinessProposal)"
-        }
-      },
-      "required": [
-        "id",
-        "farmerId",
-        "proposalDate",
-        "title",
-        "summary",
-        "projectedProfitScenarioDetails"
-      ]
-    },
-    "State": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "State",
-      "type": "object",
-      "description": "Represents an administrative state in India, used for geographical segmentation of market data.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the State entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "The official name of the state (e.g., 'Maharashtra', 'Uttar Pradesh')."
-        }
-      },
-      "required": [
-        "id",
-        "name"
-      ]
-    },
-    "District": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "District",
-      "type": "object",
-      "description": "Represents an administrative district within an Indian state, used for finer geographical segmentation of market data.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the District entity."
-        },
-        "stateId": {
-          "type": "string",
-          "description": "Reference to the State to which this district belongs. (Relationship: State 1:N District)"
-        },
-        "name": {
-          "type": "string",
-          "description": "The official name of the district (e.g., 'Pune', 'Lucknow')."
-        }
-      },
-      "required": [
-        "id",
-        "stateId",
         "name"
       ]
     },
@@ -433,7 +134,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "MarketPrice",
       "type": "object",
-      "description": "Stores real-time or historical market price data for specific crops from various sources in different locations.",
+      "description": "Stores real-time crop price data from various market sources.",
       "properties": {
         "id": {
           "type": "string",
@@ -441,44 +142,36 @@
         },
         "cropId": {
           "type": "string",
-          "description": "Reference to the Crop whose price is being recorded. (Relationship: Crop 1:N MarketPrice)"
+          "description": "Reference to the Crop."
         },
         "districtId": {
           "type": "string",
-          "description": "Reference to the District where this market price was observed. (Relationship: District 1:N MarketPrice)"
+          "description": "Reference to the District."
         },
         "stateId": {
           "type": "string",
-          "description": "Reference to the State where this market price was observed. (Relationship: State 1:N MarketPrice)"
+          "description": "Reference to the State."
         },
         "pricePerQuintal": {
           "type": "number",
-          "description": "The price of the crop per quintal (100 kg) at this market source."
+          "description": "The price of the crop per quintal (100 kg)."
         },
         "buyerName": {
           "type": "string",
-          "description": "The name of the buyer or trading entity offering this price."
+          "description": "The name of the buyer or trading entity."
         },
         "lastUpdated": {
           "type": "string",
-          "description": "The date and time when this price data was last updated or observed.",
+          "description": "The date and time when this price data was last updated.",
           "format": "date-time"
         },
         "marketType": {
           "type": "string",
-          "description": "The type of market or sales channel (e.g., 'APMC', 'Private Buyer', 'e-NAM', 'Contract Farming', 'Direct Sales')."
-        },
-        "contactDetails": {
-          "type": "string",
-          "description": "Contact information for the buyer or market source (e.g., phone, email, address)."
+          "description": "The type of market (e.g., 'APMC', 'Private Buyer', 'e-NAM')."
         },
         "sourceName": {
           "type": "string",
-          "description": "The specific name of the market or buyer location (e.g., 'APMC Mandi, Lucknow', 'XYZ Traders')."
-        },
-        "marketAddress": {
-          "type": "string",
-          "description": "The physical address or precise location of the market or buyer."
+          "description": "The specific name of the market or buyer location."
         }
       },
       "required": [
@@ -497,7 +190,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "SearchHistory",
       "type": "object",
-      "description": "Records the parameters of a farmer's market price search for personalized recommendations and analysis.",
+      "description": "Records the parameters of a farmer's market price search.",
       "properties": {
         "id": {
           "type": "string",
@@ -505,7 +198,7 @@
         },
         "farmerId": {
           "type": "string",
-          "description": "Reference to the FarmerProfile who performed this search. (Relationship: FarmerProfile 1:N SearchHistory)"
+          "description": "Reference to the FarmerProfile who performed this search."
         },
         "searchDate": {
           "type": "string",
@@ -514,36 +207,66 @@
         },
         "cropId": {
           "type": "string",
-          "description": "Optional reference to the Crop that was searched for. Null if a broad search was performed. (Relationship: Crop 1:N SearchHistory)"
+          "description": "Optional reference to the Crop."
         },
         "stateId": {
           "type": "string",
-          "description": "Optional reference to the State that was filtered in the search. Null if no state filter was applied. (Relationship: State 1:N SearchHistory)"
+          "description": "Optional reference to the State."
         },
         "districtId": {
           "type": "string",
-          "description": "Optional reference to the District that was filtered in the search. Null if no district filter was applied. (Relationship: District 1:N SearchHistory)"
-        },
-        "minPricePerQuintal": {
-          "type": "number",
-          "description": "Optional minimum price per quintal filter applied during the search."
-        },
-        "maxPricePerQuintal": {
-          "type": "number",
-          "description": "Optional maximum price per quintal filter applied during the search."
-        },
-        "marketTypeFilters": {
-          "type": "array",
-          "description": "Optional array of market types that were filtered during the search (e.g., ['APMC', 'Private Buyer']).",
-          "items": {
-            "type": "string"
-          }
+          "description": "Optional reference to the District."
         }
       },
       "required": [
         "id",
         "farmerId",
         "searchDate"
+      ]
+    },
+    "State": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "State",
+      "type": "object",
+      "description": "Represents an administrative state in India.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the State entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The official name of the state."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "District": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "District",
+      "type": "object",
+      "description": "Represents an administrative district within an Indian state.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the District entity."
+        },
+        "stateId": {
+          "type": "string",
+          "description": "Reference to the State to which this district belongs."
+        },
+        "name": {
+          "type": "string",
+          "description": "The official name of the district."
+        }
+      },
+      "required": [
+        "id",
+        "stateId",
+        "name"
       ]
     }
   },
@@ -562,7 +285,7 @@
           "schema": {
             "$ref": "#/backend/entities/FarmerProfile"
           },
-          "description": "Stores a farmer's profile, linked directly to their Firebase Authentication UID. Accessible only by the authenticated farmer."
+          "description": "Stores a farmer's profile."
         }
       },
       {
@@ -572,117 +295,7 @@
           "schema": {
             "$ref": "#/backend/entities/Farm"
           },
-          "description": "Stores details of a farm owned or managed by a farmer. Includes denormalized 'farmerId' for authorization independence. Accessible only by the owning farmer.",
-          "params": [
-            {
-              "name": "farmerId",
-              "description": "The unique ID of the farmer (matching request.auth.uid)."
-            },
-            {
-              "name": "farmId",
-              "description": "The unique ID of the farm."
-            }
-          ]
-        }
-      },
-      {
-        "path": "users/{farmerId}/farms/{farmId}/fields/{fieldId}",
-        "definition": {
-          "entityName": "Field",
-          "schema": {
-            "$ref": "#/backend/entities/Field"
-          },
-          "description": "Stores details of an individual field within a farmer's farm. Includes denormalized 'farmId' for authorization independence. Accessible only by the owning farmer.",
-          "params": [
-            {
-              "name": "farmerId",
-              "description": "The unique ID of the farmer (matching request.auth.uid)."
-            },
-            {
-              "name": "farmId",
-              "description": "The unique ID of the parent farm."
-            },
-            {
-              "name": "fieldId",
-              "description": "The unique ID of the field."
-            }
-          ]
-        }
-      },
-      {
-        "path": "users/{farmerId}/farms/{farmId}/fields/{fieldId}/soilAnalyses/{soilAnalysisId}",
-        "definition": {
-          "entityName": "SoilAnalysis",
-          "schema": {
-            "$ref": "#/backend/entities/SoilAnalysis"
-          },
-          "description": "Stores soil analysis reports for a specific field. Includes denormalized 'fieldId' for authorization independence. Accessible only by the owning farmer.",
-          "params": [
-            {
-              "name": "farmerId",
-              "description": "The unique ID of the farmer (matching request.auth.uid)."
-            },
-            {
-              "name": "farmId",
-              "description": "The unique ID of the parent farm."
-            },
-            {
-              "name": "fieldId",
-              "description": "The unique ID of the parent field."
-            },
-            {
-              "name": "soilAnalysisId",
-              "description": "The unique ID of the soil analysis report."
-            }
-          ]
-        }
-      },
-      {
-        "path": "users/{farmerId}/farms/{farmId}/fields/{fieldId}/cropRecommendations/{cropRecommendationId}",
-        "definition": {
-          "entityName": "CropRecommendation",
-          "schema": {
-            "$ref": "#/backend/entities/CropRecommendation"
-          },
-          "description": "Stores AI-generated crop recommendations for a specific field. Includes denormalized 'fieldId' for authorization independence. Accessible only by the owning farmer.",
-          "params": [
-            {
-              "name": "farmerId",
-              "description": "The unique ID of the farmer (matching request.auth.uid)."
-            },
-            {
-              "name": "farmId",
-              "description": "The unique ID of the parent farm."
-            },
-            {
-              "name": "fieldId",
-              "description": "The unique ID of the parent field."
-            },
-            {
-              "name": "cropRecommendationId",
-              "description": "The unique ID of the crop recommendation."
-            }
-          ]
-        }
-      },
-      {
-        "path": "users/{farmerId}/businessProposals/{businessProposalId}",
-        "definition": {
-          "entityName": "BusinessProposal",
-          "schema": {
-            "$ref": "#/backend/entities/BusinessProposal"
-          },
-          "description": "Stores AI-generated business proposals for a farmer. Includes denormalized 'farmerId' for authorization independence. Accessible only by the owning farmer.",
-          "params": [
-            {
-              "name": "farmerId",
-              "description": "The unique ID of the farmer (matching request.auth.uid)."
-            },
-            {
-              "name": "businessProposalId",
-              "description": "The unique ID of the business proposal."
-            }
-          ]
+          "description": "Stores details of a farm."
         }
       },
       {
@@ -692,33 +305,7 @@
           "schema": {
             "$ref": "#/backend/entities/SearchHistory"
           },
-          "description": "Records a farmer's market price search history for personalized recommendations. Includes denormalized 'farmerId' for authorization independence. Accessible only by the owning farmer.",
-          "params": [
-            {
-              "name": "farmerId",
-              "description": "The unique ID of the farmer (matching request.auth.uid)."
-            },
-            {
-              "name": "searchHistoryId",
-              "description": "The unique ID of the search history entry."
-            }
-          ]
-        }
-      },
-      {
-        "path": "crops/{cropId}",
-        "definition": {
-          "entityName": "Crop",
-          "schema": {
-            "$ref": "#/backend/entities/Crop"
-          },
-          "description": "Stores general information and optimal growing conditions for various agricultural crops. Publicly readable by all authenticated users.",
-          "params": [
-            {
-              "name": "cropId",
-              "description": "The unique ID of the crop."
-            }
-          ]
+          "description": "Records a farmer's search history."
         }
       },
       {
@@ -728,13 +315,7 @@
           "schema": {
             "$ref": "#/backend/entities/State"
           },
-          "description": "Stores information about Indian states. Publicly readable by all authenticated users.",
-          "params": [
-            {
-              "name": "stateId",
-              "description": "The unique ID of the state."
-            }
-          ]
+          "description": "Stores information about Indian states."
         }
       },
       {
@@ -744,33 +325,17 @@
           "schema": {
             "$ref": "#/backend/entities/District"
           },
-          "description": "Stores information about districts within an Indian state. Includes denormalized 'stateId' for authorization independence. Publicly readable by all authenticated users.",
-          "params": [
-            {
-              "name": "stateId",
-              "description": "The unique ID of the parent state."
-            },
-            {
-              "name": "districtId",
-              "description": "The unique ID of the district."
-            }
-          ]
+          "description": "Stores information about districts."
         }
       },
       {
-        "path": "marketPricePredictions/{marketPricePredictionId}",
+        "path": "crops/{cropId}",
         "definition": {
-          "entityName": "MarketPricePrediction",
+          "entityName": "Crop",
           "schema": {
-            "$ref": "#/backend/entities/MarketPricePrediction"
+            "$ref": "#/backend/entities/Crop"
           },
-          "description": "Stores AI-generated market price predictions for crops in various districts. Includes denormalized 'cropId' and 'districtId' for authorization independence. Publicly readable by all authenticated users.",
-          "params": [
-            {
-              "name": "marketPricePredictionId",
-              "description": "The unique ID of the market price prediction."
-            }
-          ]
+          "description": "Stores general information for various crops."
         }
       },
       {
@@ -780,28 +345,9 @@
           "schema": {
             "$ref": "#/backend/entities/MarketPrice"
           },
-          "description": "Stores real-time crop price data from various market sources. Includes denormalized 'stateId', 'districtId', and 'cropId' for authorization independence, enabling efficient queries and list operations across various geographical and crop filters. Publicly readable by all authenticated users, updated by Cloud Functions.",
-          "params": [
-            {
-              "name": "stateId",
-              "description": "The unique ID of the parent state."
-            },
-            {
-              "name": "districtId",
-              "description": "The unique ID of the parent district."
-            },
-            {
-              "name": "cropId",
-              "description": "The unique ID of the parent crop."
-            },
-            {
-              "name": "marketPriceId",
-              "description": "The unique ID of the market price entry."
-            }
-          ]
+          "description": "Stores real-time crop price data from various sources."
         }
       }
-    ],
-    "reasoning": "The Firestore structure is designed to support the All-India Crop Price Comparison feature while adhering to core design principles, especially Authorization Independence and QAPs.User-specific data is strictly segregated under a `/users/{farmerId}` path. For instance, `Farm` data is found at `/users/{farmerId}/farms/{farmId}`, and `Field` data is further nested at `/users/{farmerId}/farms/{farmId}/fields/{fieldId}`. This path-based ownership makes security rules simple and efficient, as access can be directly tied to `request.auth.uid` matching `{farmerId}` in the path. Documents in these subcollections (e.g., `Farm`, `Field`, `SoilAnalysis`, `CropRecommendation`, `SearchHistory`, `BusinessProposal`) include denormalized parent IDs (e.g., `farmId` in `Field`, `farmerId` in `SearchHistory`) to ensure authorization independence. This means security rules can evaluate access without needing expensive `get()` calls on parent documents, allowing for atomic operations and simplifying rule logic.\n\nGlobal, read-only data such as `Crop` details, `State` and `District` information, and `MarketPricePrediction` are stored in top-level collections like `/crops/{cropId}`, `/states/{stateId}`, and `/marketPricePredictions/{marketPricePredictionId}`. These collections have a homogeneous security posture (publicly readable by any authenticated user) which simplifies rules to `allow read: if request.auth != null;`. `District` documents contain denormalized `stateId` to maintain data integrity and support queries without cross-document lookups.\n\nFor the new All-India Crop Price Comparison feature, the structure `/states/{stateId}/districts/{districtId}/crops/{cropId}/marketPrices/{marketPriceId}` is adopted. This structure directly implements the requested geographical and crop hierarchy. Each `MarketPrice` document denormalizes `stateId`, `districtId`, and `cropId` within its fields. This denormalization is critical for Authorization Independence: rules do not need to `get()` parent `State`, `District`, or `Crop` documents to verify the document's context. This also supports QAPs (Queries as Authorization Predicates) by enabling secure and efficient `list` operations. Farmers can perform complex queries and filters (e.g., by state, district, crop, market type, nearest market) directly against the `marketPrices` subcollection, and the security rules can be written to simply ensure the path parameters match the denormalized fields within the `MarketPrice` document, followed by a general authenticated read permission. This ensures that the data model itself enforces the required access patterns without relying on client-side filtering or complex, inefficient server-side rule logic. The use of `{marketPriceId}` as the document ID provides flexibility for multiple price entries per source type within a given state/district/crop combination, with `sourceName` and `marketType` as fields within the document providing the necessary detail."
+    ]
   }
 }

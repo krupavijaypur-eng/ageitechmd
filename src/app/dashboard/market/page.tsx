@@ -1,15 +1,19 @@
 
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { MarketPriceForm } from "./market-price-form";
 import { ComparisonForm } from "./comparison-form";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LineChart, ArrowRightLeft } from "lucide-react";
-import { useTranslation } from "@/hooks/use-translation.tsx";
+import { useTranslation } from "@/hooks/use-translation";
 
 export default function MarketPage() {
   const { t } = useTranslation();
+  const searchParams = useSearchParams();
+  const defaultTab = searchParams.get('tab') || 'prediction';
+
   return (
     <div className="space-y-6">
       <Card>
@@ -24,7 +28,7 @@ export default function MarketPage() {
         </CardHeader>
       </Card>
 
-      <Tabs defaultValue="prediction" className="space-y-6">
+      <Tabs defaultValue={defaultTab} className="space-y-6">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="prediction" className="flex items-center gap-2">
             <LineChart className="h-4 w-4" />

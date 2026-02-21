@@ -35,9 +35,13 @@
         "title": "Crop Recommendations",
         "description": "Get AI-powered suggestions for the best crops to plant based on your soil and market conditions."
       },
+      "comparison": {
+        "title": "Price Comparison",
+        "description": "Compare real-time crop prices across Mandis, private buyers, and digital channels in India."
+      },
       "market": {
-        "title": "Market Price Predictions",
-        "description": "Stay ahead of the market with accurate price predictions for your crops."
+        "title": "Price Predictions",
+        "description": "Stay ahead of the market with accurate AI price predictions for your upcoming harvests."
       },
       "diagnosis": {
         "title": "Pest & Disease Diagnosis",

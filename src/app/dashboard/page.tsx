@@ -1,9 +1,10 @@
+
 "use client";
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { ArrowRight, Leaf, LineChart, Tractor, Bug } from "lucide-react";
+import { ArrowRight, Leaf, LineChart, Tractor, Bug, ArrowRightLeft } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation";
 
 const features = [
@@ -12,6 +13,12 @@ const features = [
         titleKey: "dashboard.features.recommendations.title",
         descriptionKey: "dashboard.features.recommendations.description",
         href: "/dashboard/recommendations",
+    },
+    {
+        icon: ArrowRightLeft,
+        titleKey: "dashboard.features.comparison.title",
+        descriptionKey: "dashboard.features.comparison.description",
+        href: "/dashboard/market?tab=comparison",
     },
     {
         icon: LineChart,
