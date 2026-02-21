@@ -39,6 +39,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Farm name must be at least 2 characters.'),
@@ -96,39 +97,31 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
     if (!firestore) return;
     setIsSubmitting(true);
 
-    try {
-      if (farm) {
+    if (farm) {
         // Update existing farm
         const farmRef = doc(firestore, 'farms', farm.id);
-        await setDoc(farmRef, values, { merge: true });
+        setDocumentNonBlocking(farmRef, values, { merge: true });
         toast({ title: 'Farm Updated', description: 'Your farm details have been successfully updated.' });
-      } else {
+        setIsOpen(false);
+        setIsSubmitting(false);
+    } else {
         // Create new farm
         const farmData = { ...values, createdAt: serverTimestamp() };
-        await addDoc(collection(firestore, 'farms'), farmData);
+        addDocumentNonBlocking(collection(firestore, 'farms'), farmData);
         toast({ title: 'Farm Created', description: 'Your farm has been successfully created.' });
-      }
-      setIsOpen(false);
-    } catch (error) {
-      toast({ variant: 'destructive', title: 'Error', description: 'Could not save farm details.' });
-    } finally {
-      setIsSubmitting(false);
+        setIsOpen(false);
+        setIsSubmitting(false);
     }
   };
 
   const handleDelete = async () => {
     if (!firestore || !farm) return;
 
-    try {
-        const farmRef = doc(firestore, 'farms', farm.id);
-        await deleteDoc(farmRef);
-        toast({ title: 'Farm Deleted', description: 'Your farm has been successfully deleted.' });
-        setIsOpen(false);
-    } catch (error) {
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not delete the farm.' });
-    } finally {
-        setDeleteAlertOpen(false);
-    }
+    const farmRef = doc(firestore, 'farms', farm.id);
+    deleteDocumentNonBlocking(farmRef);
+    toast({ title: 'Farm Deleted', description: 'Your farm has been successfully deleted.' });
+    setIsOpen(false);
+    setDeleteAlertOpen(false);
   };
 
   return (

@@ -1,8 +1,8 @@
 
 'use client';
 
-import { useState, useMemo } from "react";
-import { useFirestore, useCollection, useMemoFirebase } from "@/firebase";
+import { useState, useMemo, useEffect } from "react";
+import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
 import { collection, query, orderBy, where, CollectionReference, Query } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Loader2, ArrowRightLeft, Store, Users, Globe, Handshake, ShoppingBag, Info, SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation";
+import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
 
 const channelIcons: Record<string, any> = {
   "APMC": Store,
@@ -22,6 +23,7 @@ const channelIcons: Record<string, any> = {
 
 export function ComparisonForm() {
   const firestore = useFirestore();
+  const { user } = useUser();
   const { t } = useTranslation();
 
   const [selectedState, setSelectedState] = useState<string>("");
@@ -67,6 +69,20 @@ export function ComparisonForm() {
   }, [firestore, selectedState, selectedDistrict, selectedCrop, sortBy]);
 
   const { data: marketPrices, isLoading: loadingPrices } = useCollection(marketPricesQuery);
+
+  // 5. Save Search History when a complete search is performed
+  useEffect(() => {
+    if (user && firestore && selectedState && selectedDistrict && selectedCrop) {
+      const historyRef = collection(firestore, 'users', user.uid, 'searchHistory');
+      addDocumentNonBlocking(historyRef, {
+        farmerId: user.uid,
+        searchDate: new Date().toISOString(),
+        stateId: selectedState,
+        districtId: selectedDistrict,
+        cropId: selectedCrop,
+      });
+    }
+  }, [user, firestore, selectedState, selectedDistrict, selectedCrop]);
 
   const resetSelection = () => {
     setSelectedState("");
@@ -125,7 +141,7 @@ export function ComparisonForm() {
               <label className="text-sm font-medium">{t('market.comparison.form.crop.label')}</label>
               <Select value={selectedCrop} onValueChange={setSelectedCrop}>
                 <SelectTrigger>
-                  <SelectValue placeholder={loadingCrops ? "Loading..." : t('market.comparison.form.crop.placeholder')} />
+                  <SelectOverlay placeholder={loadingCrops ? "Loading..." : t('market.comparison.form.crop.placeholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {crops?.map((c) => (
@@ -208,7 +224,7 @@ export function ComparisonForm() {
                             </TableCell>
                             <TableCell>
                               <div className="flex flex-col">
-                                <span className="text-lg font-bold text-primary">₹{item.pricePerQuintal}</span>
+                                <span className="text-lg font-bold text-primary">₹{item.pricePerQuintToe}</span>
                                 <span className="text-[10px] text-muted-foreground">/ quintal</span>
                               </div>
                             </TableCell>
@@ -234,4 +250,8 @@ export function ComparisonForm() {
       )}
     </div>
   );
+}
+
+function SelectOverlay({ placeholder }: { placeholder: string }) {
+    return <SelectValue placeholder={placeholder} />;
 }
