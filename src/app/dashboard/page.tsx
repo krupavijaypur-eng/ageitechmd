@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
@@ -24,7 +23,7 @@ const features = [
         icon: LineChart,
         titleKey: "dashboard.features.market.title",
         descriptionKey: "dashboard.features.market.description",
-        href: "/dashboard/market",
+        href: "/dashboard/market?tab=prediction",
     },
     {
         icon: Bug,

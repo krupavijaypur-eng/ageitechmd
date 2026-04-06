@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -34,7 +33,6 @@ import { useTranslation } from '@/hooks/use-translation';
 import { useFirestore, useCollection, useUser, useMemoFirebase } from '@/firebase';
 import {
   collection,
-  query,
   type DocumentData,
 } from 'firebase/firestore';
 import { FarmDialog } from '@/app/dashboard/farm/farm-dialog';
@@ -71,7 +69,7 @@ export type Harvest = {
 export default function FarmPage() {
   const { t } = useTranslation();
   const firestore = useFirestore();
-  const { user, status: authStatus } = useUser();
+  const { user, isUserLoading } = useUser();
   const { toast } = useToast();
 
   const [isFarmDialogOpen, setFarmDialogOpen] = useState(false);
@@ -82,26 +80,29 @@ export default function FarmPage() {
   const [selectedField, setSelectedField] = useState<Field | null>(null);
   const [selectedHarvest, setSelectedHarvest] = useState<Harvest | null>(null);
 
-  // Correctly memoized farms query
+  // Memoized farms query
   const farmsQuery = useMemoFirebase(() => {
-    if (!firestore || !user) return null;
+    if (!firestore || !user?.uid) return null;
     return collection(firestore, 'users', user.uid, 'farms');
   }, [firestore, user?.uid]);
 
   const { data: farms, isLoading: loadingFarms } = useCollection(farmsQuery);
   
-  // Memoize the farm object to stabilize downstream queries
-  const farm = useMemo(() => {
+  // Memoize the farm object ID to stabilize downstream queries
+  const farmId = useMemo(() => {
       if (!farms || farms.length === 0) return null;
-      const f = farms[0];
-      return { id: f.id, name: f.name, owner: f.owner, location: f.location, size: f.size } as Farm;
+      return farms[0].id;
   }, [farms]);
 
-  const farmId = farm?.id;
+  const farm = useMemo(() => {
+    if (!farms || farms.length === 0) return null;
+    const f = farms[0];
+    return { id: f.id, name: f.name, owner: f.owner, location: f.location, size: f.size } as Farm;
+  }, [farms]);
 
   // Memoized fields query
   const fieldsQuery = useMemoFirebase(() => {
-    if (!farmId || !firestore || !user) return null;
+    if (!farmId || !firestore || !user?.uid) return null;
     return collection(firestore, 'users', user.uid, 'farms', farmId, 'fields');
   }, [farmId, firestore, user?.uid]);
 
@@ -109,7 +110,7 @@ export default function FarmPage() {
 
   // Memoized harvests query
   const harvestsQuery = useMemoFirebase(() => {
-    if (!farmId || !firestore || !user) return null;
+    if (!farmId || !firestore || !user?.uid) return null;
     return collection(firestore, 'users', user.uid, 'farms', farmId, 'harvests');
   }, [farmId, firestore, user?.uid]);
 
@@ -135,7 +136,7 @@ export default function FarmPage() {
   };
 
   const handleDeleteField = () => {
-    if (!firestore || !farmId || !selectedField || !user) return;
+    if (!firestore || !farmId || !selectedField || !user?.uid) return;
 
     import('firebase/firestore').then(({ doc }) => {
         const ref = doc(firestore, 'users', user.uid, 'farms', farmId, 'fields', selectedField.id);
@@ -156,7 +157,7 @@ export default function FarmPage() {
     setHarvestDialogOpen(true);
   };
 
-  if (authStatus === 'loading' || loadingFarms) {
+  if (isUserLoading || loadingFarms) {
     return (
         <div className="flex h-[400px] items-center justify-center flex-col gap-4">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
