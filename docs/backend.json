@@ -110,15 +110,6 @@
         "id": {
           "type": "string"
         },
-        "cropId": {
-          "type": "string"
-        },
-        "districtId": {
-          "type": "string"
-        },
-        "stateId": {
-          "type": "string"
-        },
         "pricePerQuintal": {
           "type": "number"
         },
@@ -139,7 +130,6 @@
       },
       "required": [
         "id",
-        "cropId",
         "pricePerQuintal",
         "marketType"
       ]
