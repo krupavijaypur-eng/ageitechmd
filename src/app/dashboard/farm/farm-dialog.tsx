@@ -23,7 +23,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore, useUser } from '@/firebase';
-import { doc, serverTimestamp, collection } from 'firebase/firestore';
+import { doc, collection } from 'firebase/firestore';
 import { type Farm } from './page';
 import { useToast } from '@/hooks/use-toast';
 import { useEffect, useState } from 'react';
@@ -99,7 +99,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
       toast({
         variant: "destructive",
         title: "Session Error",
-        description: "Please wait while we initialize your anonymous session."
+        description: "Please wait while we initialize your session."
       });
       return;
     }
@@ -110,29 +110,30 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
       if (farm) {
           const farmRef = doc(firestore, 'users', user.uid, 'farms', farm.id);
           setDocumentNonBlocking(farmRef, values, { merge: true });
-          toast({ title: 'Farm Updated', description: 'Your farm details have been successfully updated.' });
-          setIsOpen(false);
+          toast({ title: 'Farm Updated', description: 'Your farm details have been updated.' });
       } else {
           const farmData = { 
             ...values, 
             farmerId: user.uid, 
-            createdAt: new Date().toISOString() // Use ISO string for consistency with blueprint
+            createdAt: new Date().toISOString()
           };
           addDocumentNonBlocking(collection(firestore, 'users', user.uid, 'farms'), farmData);
-          toast({ title: 'Farm Created', description: 'Your farm has been successfully created.' });
-          setIsOpen(false);
+          toast({ title: 'Farm Created', description: 'Your new farm has been registered.' });
       }
+      setIsOpen(false);
+    } catch (e) {
+      console.error(e);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!firestore || !farm || !user) return;
 
     const farmRef = doc(firestore, 'users', user.uid, 'farms', farm.id);
     deleteDocumentNonBlocking(farmRef);
-    toast({ title: 'Farm Deleted', description: 'Your farm has been successfully deleted.' });
+    toast({ title: 'Farm Deleted', description: 'Your farm has been removed.' });
     setIsOpen(false);
     setDeleteAlertOpen(false);
   };
@@ -142,9 +143,9 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{farm ? 'Edit Farm Details' : 'Add Your Farm'}</DialogTitle>
+            <DialogTitle>{farm ? 'Edit Farm' : 'Register New Farm'}</DialogTitle>
             <DialogDescription>
-              {farm ? 'Update the details of your farm.' : 'Enter the details of your farm to get started.'}
+              {farm ? 'Update your farm assets.' : 'Enter details to start managing your farm fields and harvests.'}
             </DialogDescription>
           </DialogHeader>
           <Form {...form}>
@@ -156,7 +157,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
                       <FormItem>
                       <FormLabel>Farm Name</FormLabel>
                       <FormControl>
-                          <Input placeholder="Enter farm name" {...field} />
+                          <Input placeholder="e.g. Green Valley Farm" {...field} />
                       </FormControl>
                       <FormMessage />
                       </FormItem>
@@ -169,7 +170,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
                       <FormItem>
                       <FormLabel>Owner Name</FormLabel>
                       <FormControl>
-                          <Input placeholder="Enter owner name" {...field} />
+                          <Input placeholder="Enter registered owner" {...field} />
                       </FormControl>
                       <FormMessage />
                       </FormItem>
@@ -182,7 +183,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
                       <FormItem>
                       <FormLabel>Location</FormLabel>
                       <FormControl>
-                          <Input placeholder="e.g., Dharwad, Karnataka" {...field} />
+                          <Input placeholder="e.g. Nagpur, Maharashtra" {...field} />
                       </FormControl>
                       <FormMessage />
                       </FormItem>
@@ -193,9 +194,9 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
                   name="size"
                   render={({ field }) => (
                       <FormItem>
-                      <FormLabel>Size (in acres)</FormLabel>
+                      <FormLabel>Size (Acres)</FormLabel>
                       <FormControl>
-                          <Input type="number" placeholder="e.g., 5" {...field} />
+                          <Input type="number" step="0.1" placeholder="e.g. 5.5" {...field} />
                       </FormControl>
                       <FormMessage />
                       </FormItem>
@@ -213,7 +214,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
                       </Button>
                       <Button type="submit" className="w-full sm:w-auto" disabled={isSubmitting}>
                         {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        {farm ? 'Save Changes' : 'Create Farm'}
+                        {farm ? 'Save Changes' : 'Register Farm'}
                       </Button>
                   </div>
                   </DialogFooter>
@@ -227,12 +228,12 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
               <AlertDialogHeader>
               <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
               <AlertDialogDescription>
-                  This action cannot be undone. This will permanently delete your farm and all its associated data.
+                  This action cannot be undone. This will permanently delete your farm and all associated field and harvest records.
               </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Continue</AlertDialogAction>
+              <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete permanently</AlertDialogAction>
               </AlertDialogFooter>
           </AlertDialogContent>
       </AlertDialog>

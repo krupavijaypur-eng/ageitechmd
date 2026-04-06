@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -22,7 +23,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore, useUser } from '@/firebase';
-import { doc, setDoc, addDoc, collection, serverTimestamp, deleteDoc } from 'firebase/firestore';
+import { doc, collection } from 'firebase/firestore';
 import { type Harvest } from './page';
 import { useToast } from '@/hooks/use-toast';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -39,9 +40,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useState, useEffect } from 'react';
+import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 const formSchema = z.object({
   crop: z.string().min(2, 'Crop name is required.'),
@@ -71,7 +72,7 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
     defaultValues: {
         crop: '',
         quantity: 0,
-        unit: 'crates',
+        unit: 'Quintals',
         date: new Date(),
         quality: 'A-Grade',
     }
@@ -83,7 +84,7 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
             form.reset({
                 crop: harvest.crop || '',
                 quantity: harvest.quantity || 0,
-                unit: harvest.unit || 'crates',
+                unit: harvest.unit || 'Quintals',
                 date: harvest.date ? new Date(harvest.date) : new Date(),
                 quality: harvest.quality || 'A-Grade',
             });
@@ -91,7 +92,7 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
             form.reset({
                 crop: '',
                 quantity: 0,
-                unit: 'crates',
+                unit: 'Quintals',
                 date: new Date(),
                 quality: 'A-Grade',
             });
@@ -105,53 +106,38 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
 
     const dataToSave = {
         ...values,
-        date: values.date.toISOString().split('T')[0], // format as YYYY-MM-DD
+        date: values.date.toISOString().split('T')[0],
     };
 
-    try {
-      if (harvest) {
-        // Update existing harvest
-        const harvestRef = doc(firestore, 'users', user.uid, 'farms', farmId, 'harvests', harvest.id);
-        await setDoc(harvestRef, dataToSave, { merge: true });
-        toast({ title: 'Harvest Record Updated', description: 'The harvest record has been successfully updated.' });
-      } else {
-        // Create new harvest
-        await addDoc(collection(firestore, 'users', user.uid, 'farms', farmId, 'harvests'), {
-          ...dataToSave,
-          createdAt: serverTimestamp(),
-        });
-        toast({ title: 'Harvest Record Added', description: 'A new harvest record has been added.' });
-      }
-      setIsOpen(false);
-    } catch (error) {
-      console.error('Error saving harvest: ', error);
-      toast({ variant: 'destructive', title: 'Error', description: 'Could not save the harvest record.' });
+    if (harvest) {
+      const harvestRef = doc(firestore, 'users', user.uid, 'farms', farmId, 'harvests', harvest.id);
+      setDocumentNonBlocking(harvestRef, dataToSave, { merge: true });
+      toast({ title: 'Harvest Updated', description: 'Harvest record saved.' });
+    } else {
+      const harvestsRef = collection(firestore, 'users', user.uid, 'farms', farmId, 'harvests');
+      addDocumentNonBlocking(harvestsRef, dataToSave);
+      toast({ title: 'Harvest Added', description: 'New harvest record added.' });
     }
+    setIsOpen(false);
   };
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!firestore || !farmId || !harvest || !user) return;
 
-    try {
-        const harvestRef = doc(firestore, 'users', user.uid, 'farms', farmId, 'harvests', harvest.id);
-        await deleteDoc(harvestRef);
-        toast({ title: 'Harvest Deleted', description: 'The harvest record has been successfully deleted.' });
-        setIsOpen(false);
-    } catch (error) {
-        console.error('Error deleting harvest: ', error);
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not delete the harvest record.' });
-    } finally {
-        setDeleteAlertOpen(false);
-    }
+    const harvestRef = doc(firestore, 'users', user.uid, 'farms', farmId, 'harvests', harvest.id);
+    deleteDocumentNonBlocking(harvestRef);
+    toast({ title: 'Harvest Deleted', description: 'Harvest record removed.' });
+    setIsOpen(false);
+    setDeleteAlertOpen(false);
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{harvest ? 'Edit Harvest Record' : 'Add New Harvest Record'}</DialogTitle>
+          <DialogTitle>{harvest ? 'Edit Harvest' : 'Add Harvest Record'}</DialogTitle>
           <DialogDescription>
-            {harvest ? 'Update the details for this harvest.' : 'Enter the details for the new harvest record.'}
+            {harvest ? 'Update this harvest record.' : 'Log a new harvest to track your farm yields.'}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -163,7 +149,7 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
                 <FormItem>
                   <FormLabel>Crop</FormLabel>
                   <FormControl>
-                    <Input placeholder="e.g., Lettuce" {...field} />
+                    <Input placeholder="e.g., Wheat" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -177,7 +163,7 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
                     <FormItem>
                     <FormLabel>Quantity</FormLabel>
                     <FormControl>
-                        <Input type="number" placeholder="e.g., 800" {...field} />
+                        <Input type="number" step="0.1" placeholder="e.g., 50" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -190,7 +176,7 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
                     <FormItem>
                     <FormLabel>Unit</FormLabel>
                     <FormControl>
-                        <Input placeholder="e.g., crates" {...field} />
+                        <Input placeholder="e.g., Quintals" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -257,21 +243,19 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
               <div className="flex items-center justify-end w-full flex-col-reverse sm:flex-row sm:gap-2">
                 {harvest && (
                     <AlertDialog open={isDeleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
-                        <AlertDialogTrigger asChild>
-                            <Button type="button" variant="destructive" className="w-full sm:w-auto sm:mr-auto mt-2 sm:mt-0">
-                                <Trash2 className="mr-2 h-4 w-4" /> Delete
-                            </Button>
-                        </AlertDialogTrigger>
+                        <Button type="button" variant="destructive" className="w-full sm:w-auto sm:mr-auto mt-2 sm:mt-0" onClick={() => setDeleteAlertOpen(true)}>
+                            <Trash2 className="mr-2 h-4 w-4" /> Delete
+                        </Button>
                         <AlertDialogContent>
                             <AlertDialogHeader>
                             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
                             <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete this harvest record.
+                                This will permanently delete this harvest record.
                             </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Continue</AlertDialogAction>
+                            <AlertDialogCancel onClick={() => setDeleteAlertOpen(false)}>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
                             </AlertDialogFooter>
                         </AlertDialogContent>
                     </AlertDialog>

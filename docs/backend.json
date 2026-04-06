@@ -67,6 +67,59 @@
         "name"
       ]
     },
+    "Field": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Field",
+      "type": "object",
+      "description": "Represents a specific field within a farm.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number"
+        },
+        "crop": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Planting", "Growing", "Harvested", "Fallow"]
+        }
+      },
+      "required": ["name", "size", "crop", "status"]
+    },
+    "Harvest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Harvest",
+      "type": "object",
+      "description": "Records a single harvest event.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "crop": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        },
+        "quality": {
+          "type": "string"
+        }
+      },
+      "required": ["crop", "quantity", "unit", "date", "quality"]
+    },
     "SearchHistory": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "SearchHistory",
@@ -161,6 +214,26 @@
             "$ref": "#/backend/entities/Farm"
           },
           "description": "Stores details of a farm."
+        }
+      },
+      {
+        "path": "users/{farmerId}/farms/{farmId}/fields/{fieldId}",
+        "definition": {
+          "entityName": "Field",
+          "schema": {
+            "$ref": "#/backend/entities/Field"
+          },
+          "description": "Stores details of a field."
+        }
+      },
+      {
+        "path": "users/{farmerId}/farms/{farmId}/harvests/{harvestId}",
+        "definition": {
+          "entityName": "Harvest",
+          "schema": {
+            "$ref": "#/backend/entities/Harvest"
+          },
+          "description": "Stores details of a harvest."
         }
       },
       {

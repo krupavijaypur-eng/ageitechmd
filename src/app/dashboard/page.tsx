@@ -9,16 +9,16 @@ import { useTranslation } from "@/hooks/use-translation";
 
 const features = [
     {
-        icon: Leaf,
-        titleKey: "dashboard.features.recommendations.title",
-        descriptionKey: "dashboard.features.recommendations.description",
-        href: "/dashboard/recommendations",
-    },
-    {
         icon: ArrowRightLeft,
         titleKey: "dashboard.features.comparison.title",
         descriptionKey: "dashboard.features.comparison.description",
         href: "/dashboard/market?tab=comparison",
+    },
+    {
+        icon: Leaf,
+        titleKey: "dashboard.features.recommendations.title",
+        descriptionKey: "dashboard.features.recommendations.description",
+        href: "/dashboard/recommendations",
     },
     {
         icon: LineChart,

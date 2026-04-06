@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -23,12 +24,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useFirestore, useUser } from '@/firebase';
-import { doc, setDoc, addDoc, collection, serverTimestamp } from 'firebase/firestore';
+import { doc, collection } from 'firebase/firestore';
 import { type Field } from './page';
 import { useToast } from '@/hooks/use-toast';
 import { Trash2 } from 'lucide-react';
 import { useEffect } from 'react';
-
+import { setDocumentNonBlocking, addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 const formSchema = z.object({
   name: z.string().min(2, 'Field name must be at least 2 characters.'),
@@ -67,7 +68,7 @@ export function FieldDialog({ isOpen, setIsOpen, farmId, field, onDelete }: Fiel
           name: field.name || '',
           size: field.size || 0,
           crop: field.crop || '',
-          status: field.status as any || 'Fallow',
+          status: (field.status as any) || 'Fallow',
         });
       } else {
           form.reset({
@@ -84,25 +85,16 @@ export function FieldDialog({ isOpen, setIsOpen, farmId, field, onDelete }: Fiel
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (!firestore || !farmId || !user) return;
 
-    try {
-      if (field) {
-        // Update existing field
-        const fieldRef = doc(firestore, 'users', user.uid, 'farms', farmId, 'fields', field.id);
-        await setDoc(fieldRef, values, { merge: true });
-        toast({ title: 'Field Updated', description: 'The field details have been successfully updated.' });
-      } else {
-        // Create new field
-        await addDoc(collection(firestore, 'users', user.uid, 'farms', farmId, 'fields'), {
-          ...values,
-          createdAt: serverTimestamp(),
-        });
-        toast({ title: 'Field Added', description: 'A new field has been added to your farm.' });
-      }
-      setIsOpen(false);
-    } catch (error) {
-      console.error('Error saving field: ', error);
-      toast({ variant: 'destructive', title: 'Error', description: 'Could not save the field.' });
+    if (field) {
+      const fieldRef = doc(firestore, 'users', user.uid, 'farms', farmId, 'fields', field.id);
+      setDocumentNonBlocking(fieldRef, values, { merge: true });
+      toast({ title: 'Field Updated', description: 'Field details saved.' });
+    } else {
+      const fieldsRef = collection(firestore, 'users', user.uid, 'farms', farmId, 'fields');
+      addDocumentNonBlocking(fieldsRef, values);
+      toast({ title: 'Field Added', description: 'New field added to your farm.' });
     }
+    setIsOpen(false);
   };
 
 
@@ -137,7 +129,7 @@ export function FieldDialog({ isOpen, setIsOpen, farmId, field, onDelete }: Fiel
                 <FormItem>
                   <FormLabel>Size (acres)</FormLabel>
                   <FormControl>
-                    <Input type="number" placeholder="e.g., 50" {...field} />
+                    <Input type="number" step="0.1" placeholder="e.g., 5.0" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

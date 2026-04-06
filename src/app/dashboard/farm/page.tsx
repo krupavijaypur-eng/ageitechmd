@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useMemo, useState } from 'react';
 import {
   Card,
   CardHeader,
@@ -28,22 +29,19 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Tractor, PlusCircle } from 'lucide-react';
+import { Tractor, PlusCircle, Loader2 } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import { useFirestore, useCollection, useUser, useMemoFirebase } from '@/firebase';
-import { useState } from 'react';
 import {
   collection,
   query,
   type DocumentData,
-  doc,
-  deleteDoc,
 } from 'firebase/firestore';
 import { FarmDialog } from '@/app/dashboard/farm/farm-dialog';
 import { FieldDialog } from '@/app/dashboard/farm/field-dialog';
 import { HarvestDialog } from './harvest-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { WelcomeFarm } from './welcome-farm';
+import { deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 export type Farm = {
   id: string;
@@ -73,7 +71,7 @@ export type Harvest = {
 export default function FarmPage() {
   const { t } = useTranslation();
   const firestore = useFirestore();
-  const { user } = useUser();
+  const { user, status: authStatus } = useUser();
   const { toast } = useToast();
 
   const [isFarmDialogOpen, setFarmDialogOpen] = useState(false);
@@ -86,24 +84,29 @@ export default function FarmPage() {
 
   const farmsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    // Security Rules allow the owner to list their farms at users/{uid}/farms
     return query(collection(firestore, 'users', user.uid, 'farms'));
   }, [firestore, user]);
 
   const { data: farms, isLoading: loadingFarms } = useCollection(farmsQuery);
-  const farm: Farm | null = farms && farms.length > 0 ? { id: farms[0].id, ...farms[0] } as Farm : null;
+  
+  // CRITICAL: Memoize the farm object to stabilize downstream queries
+  const farm = useMemo(() => {
+      if (!farms || farms.length === 0) return null;
+      const f = farms[0];
+      return { id: f.id, name: f.name, owner: f.owner, location: f.location, size: f.size } as Farm;
+  }, [farms]);
 
   const fieldsQuery = useMemoFirebase(() => {
     if (!farm || !firestore || !user) return null;
     return collection(firestore, 'users', user.uid, 'farms', farm.id, 'fields');
-  }, [farm, firestore, user]);
+  }, [farm?.id, firestore, user?.uid]);
 
   const { data: fields, isLoading: loadingFields } = useCollection(fieldsQuery);
 
   const harvestsQuery = useMemoFirebase(() => {
     if (!farm || !firestore || !user) return null;
     return collection(firestore, 'users', user.uid, 'farms', farm.id, 'harvests');
-  }, [farm, firestore, user]);
+  }, [farm?.id, firestore, user?.uid]);
 
   const { data: harvests, isLoading: loadingHarvests } = useCollection(harvestsQuery);
 
@@ -126,21 +129,18 @@ export default function FarmPage() {
     setDeleteFieldAlertOpen(true);
   };
 
-  const handleDeleteField = async () => {
+  const handleDeleteField = () => {
     if (!firestore || !farm || !selectedField || !user) return;
 
-    try {
-        const fieldRef = doc(firestore, 'users', user.uid, 'farms', farm.id, 'fields', selectedField.id);
-        await deleteDoc(fieldRef);
+    const fieldRef = collection(firestore, 'users', user.uid, 'farms', farm.id, 'fields');
+    // We need the doc ref for deletion
+    import('firebase/firestore').then(({ doc }) => {
+        const ref = doc(firestore, 'users', user.uid, 'farms', farm.id, 'fields', selectedField.id);
+        deleteDocumentNonBlocking(ref);
         toast({ title: 'Field Deleted', description: 'The field has been successfully deleted.' });
-        setFieldDialogOpen(false); 
-    } catch (error) {
-        console.error('Error deleting field: ', error);
-        toast({ variant: 'destructive', title: 'Error', description: 'Could not delete the field.' });
-    } finally {
         setDeleteFieldAlertOpen(false);
         setSelectedField(null);
-    }
+    });
   };
   
   const handleAddNewHarvest = () => {
@@ -153,16 +153,27 @@ export default function FarmPage() {
     setHarvestDialogOpen(true);
   };
 
-  if (loadingFarms) {
+  if (authStatus === 'loading' || loadingFarms) {
     return (
-        <div className="flex h-[400px] items-center justify-center">
+        <div className="flex h-[400px] items-center justify-center flex-col gap-4">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
             <p className="text-muted-foreground">Loading your farm data...</p>
         </div>
     );
   }
 
-  if (!farm && !loadingFarms) {
-    return <WelcomeFarm />;
+  if (!farm) {
+    return (
+        <div className="flex flex-col items-center justify-center h-[60vh] text-center space-y-4 p-4 border rounded-xl bg-card">
+            <Tractor className="w-16 h-16 text-muted-foreground" />
+            <h2 className="text-2xl font-semibold">Welcome to Your Farm Dashboard</h2>
+            <p className="text-muted-foreground max-w-md">You haven't set up your farm yet. Get started by adding your farm details to track fields and harvests.</p>
+            <Button onClick={() => setFarmDialogOpen(true)}>
+                <PlusCircle className="mr-2 h-4 w-4" /> Add Your Farm
+            </Button>
+            <FarmDialog isOpen={isFarmDialogOpen} setIsOpen={setFarmDialogOpen} isFirstFarm={true} />
+        </div>
+    );
   }
 
   return (
@@ -172,23 +183,19 @@ export default function FarmPage() {
         setIsOpen={setFarmDialogOpen}
         farm={farm}
       />
-      {farm && (
-        <FieldDialog
+      <FieldDialog
           isOpen={isFieldDialogOpen}
           setIsOpen={setFieldDialogOpen}
           farmId={farm.id}
           field={selectedField}
           onDelete={handleDeleteFieldRequest}
-        />
-      )}
-      {farm && (
-        <HarvestDialog
-            isOpen={isHarvestDialogOpen}
-            setIsOpen={setHarvestDialogOpen}
-            farmId={farm.id}
-            harvest={selectedHarvest}
-        />
-       )}
+      />
+      <HarvestDialog
+          isOpen={isHarvestDialogOpen}
+          setIsOpen={setHarvestDialogOpen}
+          farmId={farm.id}
+          harvest={selectedHarvest}
+      />
 
        <AlertDialog open={isDeleteFieldAlertOpen} onOpenChange={setDeleteFieldAlertOpen}>
             <AlertDialogContent>
@@ -200,7 +207,7 @@ export default function FarmPage() {
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                 <AlertDialogCancel onClick={() => setSelectedField(null)}>Cancel</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDeleteField}>Continue</AlertDialogAction>
+                <AlertDialogAction onClick={handleDeleteField} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Delete</AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>
@@ -220,19 +227,19 @@ export default function FarmPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm p-4 border rounded-lg bg-muted/50">
             <div>
               <p className="text-muted-foreground">{t('farm.farmName')}</p>
-              <p className="font-medium">{farm?.name}</p>
+              <p className="font-medium">{farm.name}</p>
             </div>
             <div>
               <p className="text-muted-foreground">{t('farm.owner')}</p>
-              <p className="font-medium">{farm?.owner}</p>
+              <p className="font-medium">{farm.owner}</p>
             </div>
             <div>
               <p className="text-muted-foreground">{t('farm.location')}</p>
-              <p className="font-medium">{farm?.location}</p>
+              <p className="font-medium">{farm.location}</p>
             </div>
             <div>
               <p className="text-muted-foreground">{t('farm.totalSize')}</p>
-              <p className="font-medium">{farm?.size} acres</p>
+              <p className="font-medium">{farm.size} acres</p>
             </div>
           </div>
         </CardContent>
