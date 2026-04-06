@@ -55,10 +55,12 @@ export default function DashboardPage() {
 
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
                 {features.map((feature) => (
-                    <Card key={feature.titleKey} className="flex flex-col hover:shadow-lg transition-shadow">
+                    <Card key={feature.titleKey} className="flex flex-col hover:shadow-lg transition-shadow border-primary/10">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-3">
-                                <feature.icon className="h-6 w-6 text-primary" />
+                                <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                                    <feature.icon className="h-6 w-6" />
+                                </div>
                                 <span className="text-lg">{t(feature.titleKey)}</span>
                             </CardTitle>
                         </CardHeader>
@@ -69,7 +71,7 @@ export default function DashboardPage() {
                         </CardContent>
                         <CardFooter>
                             <Button asChild className="w-full">
-                                <Link href={feature.href}>{t('dashboard.goTo')} {t(feature.titleKey)} <ArrowRight className="ml-2" /></Link>
+                                <Link href={feature.href}>{t('dashboard.goTo')} {t(feature.titleKey)} <ArrowRight className="ml-2 h-4 w-4" /></Link>
                             </Button>
                         </CardFooter>
                     </Card>
