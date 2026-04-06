@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -65,7 +66,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-        name: '',
+        name: '', // Initialized empty as requested
         owner: '',
         location: '',
         size: 0,
@@ -94,23 +95,34 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
 
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (!firestore || !user) return;
+    if (!firestore || !user) {
+      toast({
+        variant: "destructive",
+        title: "Authentication Required",
+        description: "Please sign in to manage your farm."
+      });
+      return;
+    }
+    
     setIsSubmitting(true);
 
-    if (farm) {
-        // Update existing farm
-        const farmRef = doc(firestore, 'users', user.uid, 'farms', farm.id);
-        setDocumentNonBlocking(farmRef, values, { merge: true });
-        toast({ title: 'Farm Updated', description: 'Your farm details have been successfully updated.' });
-        setIsOpen(false);
-    } else {
-        // Create new farm
-        const farmData = { ...values, farmerId: user.uid, createdAt: serverTimestamp() };
-        addDocumentNonBlocking(collection(firestore, 'users', user.uid, 'farms'), farmData);
-        toast({ title: 'Farm Created', description: 'Your farm has been successfully created.' });
-        setIsOpen(false);
+    try {
+      if (farm) {
+          // Update existing farm
+          const farmRef = doc(firestore, 'users', user.uid, 'farms', farm.id);
+          setDocumentNonBlocking(farmRef, values, { merge: true });
+          toast({ title: 'Farm Updated', description: 'Your farm details have been successfully updated.' });
+          setIsOpen(false);
+      } else {
+          // Create new farm
+          const farmData = { ...values, farmerId: user.uid, createdAt: serverTimestamp() };
+          addDocumentNonBlocking(collection(firestore, 'users', user.uid, 'farms'), farmData);
+          toast({ title: 'Farm Created', description: 'Your farm has been successfully created.' });
+          setIsOpen(false);
+      }
+    } finally {
+      setIsSubmitting(false);
     }
-    setIsSubmitting(false);
   };
 
   const handleDelete = async () => {

@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -85,6 +86,7 @@ export default function FarmPage() {
 
   const farmsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
+    // Security Rules allow the owner to list their farms at users/{uid}/farms
     return query(collection(firestore, 'users', user.uid, 'farms'));
   }, [firestore, user]);
 
@@ -93,14 +95,14 @@ export default function FarmPage() {
 
   const fieldsQuery = useMemoFirebase(() => {
     if (!farm || !firestore || !user) return null;
-    return collection(firestore, `users/${user.uid}/farms/${farm.id}/fields`);
+    return collection(firestore, 'users', user.uid, 'farms', farm.id, 'fields');
   }, [farm, firestore, user]);
 
   const { data: fields, isLoading: loadingFields } = useCollection(fieldsQuery);
 
   const harvestsQuery = useMemoFirebase(() => {
     if (!farm || !firestore || !user) return null;
-    return collection(firestore, `users/${user.uid}/farms/${farm.id}/harvests`);
+    return collection(firestore, 'users', user.uid, 'farms', farm.id, 'harvests');
   }, [farm, firestore, user]);
 
   const { data: harvests, isLoading: loadingHarvests } = useCollection(harvestsQuery);

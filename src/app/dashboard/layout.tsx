@@ -1,11 +1,23 @@
 
 'use client';
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { SidebarProvider, Sidebar, SidebarTrigger } from "@/components/ui/sidebar";
 import { MainNav } from "@/components/main-nav";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { useAuth, useUser } from "@/firebase";
+import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
+  const auth = useAuth();
+  const { status } = useUser();
+
+  // Ensure user is signed in (anonymously or otherwise) to satisfy Firestore security rules
+  useEffect(() => {
+    if (auth && status === 'unauthenticated') {
+      initiateAnonymousSignIn(auth);
+    }
+  }, [auth, status]);
+
   return (
     <SidebarProvider>
     <div className="grid min-h-screen w-full grid-cols-[auto_1fr] bg-muted/40">

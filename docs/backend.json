@@ -5,7 +5,7 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "FarmerProfile",
       "type": "object",
-      "description": "Manages a farmer's personal information, contact details, and links to their managed farms and search history.",
+      "description": "Manages a farmer's personal information and contact details.",
       "properties": {
         "id": {
           "type": "string",
@@ -19,30 +19,11 @@
           "type": "string",
           "description": "The primary email address of the farmer.",
           "format": "email"
-        },
-        "contactPhone": {
-          "type": "string",
-          "description": "The primary phone number of the farmer."
-        },
-        "farmIds": {
-          "type": "array",
-          "description": "References to the farms managed by this farmer.",
-          "items": {
-            "type": "string"
-          }
-        },
-        "searchHistoryIds": {
-          "type": "array",
-          "description": "References to the market price search history entries.",
-          "items": {
-            "type": "string"
-          }
         }
       },
       "required": [
         "id",
-        "name",
-        "contactEmail"
+        "name"
       ]
     },
     "Farm": {
@@ -57,133 +38,33 @@
         },
         "farmerId": {
           "type": "string",
-          "description": "Reference to the FarmerProfile who owns or manages this farm."
+          "description": "Reference to the FarmerProfile who owns this farm."
         },
         "name": {
           "type": "string",
-          "description": "A user-friendly name for the farm."
+          "description": "Name of the farm."
         },
-        "locationDescription": {
+        "owner": {
           "type": "string",
-          "description": "A textual description of the farm's location."
+          "description": "The registered owner's name."
         },
-        "areaAcres": {
+        "location": {
+          "type": "string",
+          "description": "Geographical location of the farm."
+        },
+        "size": {
           "type": "number",
-          "description": "The total area of the farm in acres."
+          "description": "Area in acres."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
         }
       },
       "required": [
         "id",
         "farmerId",
-        "name",
-        "locationDescription",
-        "areaAcres"
-      ]
-    },
-    "Field": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Field",
-      "type": "object",
-      "description": "Represents an individual plot or section within a farm.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Field entity."
-        },
-        "farmId": {
-          "type": "string",
-          "description": "Reference to the Farm this field belongs to."
-        },
-        "name": {
-          "type": "string",
-          "description": "A user-friendly name or identifier for the field."
-        },
-        "cropPlantedId": {
-          "type": "string",
-          "description": "Reference to the Crop currently or last planted."
-        }
-      },
-      "required": [
-        "id",
-        "farmId",
-        "name",
-        "cropPlantedId"
-      ]
-    },
-    "Crop": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Crop",
-      "type": "object",
-      "description": "Defines general information for various agricultural crops.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Crop entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "The common name of the crop."
-        }
-      },
-      "required": [
-        "id",
         "name"
-      ]
-    },
-    "MarketPrice": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "MarketPrice",
-      "type": "object",
-      "description": "Stores real-time crop price data from various market sources.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the MarketPrice entity."
-        },
-        "cropId": {
-          "type": "string",
-          "description": "Reference to the Crop."
-        },
-        "districtId": {
-          "type": "string",
-          "description": "Reference to the District."
-        },
-        "stateId": {
-          "type": "string",
-          "description": "Reference to the State."
-        },
-        "pricePerQuintal": {
-          "type": "number",
-          "description": "The price of the crop per quintal (100 kg)."
-        },
-        "buyerName": {
-          "type": "string",
-          "description": "The name of the buyer or trading entity."
-        },
-        "lastUpdated": {
-          "type": "string",
-          "description": "The date and time when this price data was last updated.",
-          "format": "date-time"
-        },
-        "marketType": {
-          "type": "string",
-          "description": "The type of market (e.g., 'APMC', 'Private Buyer', 'e-NAM')."
-        },
-        "sourceName": {
-          "type": "string",
-          "description": "The specific name of the market or buyer location."
-        }
-      },
-      "required": [
-        "id",
-        "cropId",
-        "districtId",
-        "stateId",
-        "pricePerQuintal",
-        "buyerName",
-        "lastUpdated",
-        "marketType",
-        "sourceName"
       ]
     },
     "SearchHistory": {
@@ -194,28 +75,24 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the SearchHistory entity."
+          "description": "Unique identifier."
         },
         "farmerId": {
           "type": "string",
-          "description": "Reference to the FarmerProfile who performed this search."
+          "description": "Reference to the farmer."
         },
         "searchDate": {
           "type": "string",
-          "description": "The date and time when the search was performed.",
           "format": "date-time"
         },
         "cropId": {
-          "type": "string",
-          "description": "Optional reference to the Crop."
+          "type": "string"
         },
         "stateId": {
-          "type": "string",
-          "description": "Optional reference to the State."
+          "type": "string"
         },
         "districtId": {
-          "type": "string",
-          "description": "Optional reference to the District."
+          "type": "string"
         }
       },
       "required": [
@@ -224,49 +101,47 @@
         "searchDate"
       ]
     },
-    "State": {
+    "MarketPrice": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "State",
+      "title": "MarketPrice",
       "type": "object",
-      "description": "Represents an administrative state in India.",
+      "description": "Stores real-time crop price data.",
       "properties": {
         "id": {
-          "type": "string",
-          "description": "Unique identifier for the State entity."
+          "type": "string"
         },
-        "name": {
-          "type": "string",
-          "description": "The official name of the state."
-        }
-      },
-      "required": [
-        "id",
-        "name"
-      ]
-    },
-    "District": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "District",
-      "type": "object",
-      "description": "Represents an administrative district within an Indian state.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the District entity."
+        "cropId": {
+          "type": "string"
+        },
+        "districtId": {
+          "type": "string"
         },
         "stateId": {
-          "type": "string",
-          "description": "Reference to the State to which this district belongs."
+          "type": "string"
         },
-        "name": {
+        "pricePerQuintal": {
+          "type": "number"
+        },
+        "buyerName": {
+          "type": "string"
+        },
+        "lastUpdated": {
           "type": "string",
-          "description": "The official name of the district."
+          "format": "date-time"
+        },
+        "marketType": {
+          "type": "string",
+          "enum": ["APMC", "Private Buyer", "Contract Farming", "e-NAM", "Direct Sales"]
+        },
+        "sourceName": {
+          "type": "string"
         }
       },
       "required": [
         "id",
-        "stateId",
-        "name"
+        "cropId",
+        "pricePerQuintal",
+        "marketType"
       ]
     }
   },
@@ -309,43 +184,13 @@
         }
       },
       {
-        "path": "states/{stateId}",
-        "definition": {
-          "entityName": "State",
-          "schema": {
-            "$ref": "#/backend/entities/State"
-          },
-          "description": "Stores information about Indian states."
-        }
-      },
-      {
-        "path": "states/{stateId}/districts/{districtId}",
-        "definition": {
-          "entityName": "District",
-          "schema": {
-            "$ref": "#/backend/entities/District"
-          },
-          "description": "Stores information about districts."
-        }
-      },
-      {
-        "path": "crops/{cropId}",
-        "definition": {
-          "entityName": "Crop",
-          "schema": {
-            "$ref": "#/backend/entities/Crop"
-          },
-          "description": "Stores general information for various crops."
-        }
-      },
-      {
         "path": "states/{stateId}/districts/{districtId}/crops/{cropId}/marketPrices/{marketPriceId}",
         "definition": {
           "entityName": "MarketPrice",
           "schema": {
             "$ref": "#/backend/entities/MarketPrice"
           },
-          "description": "Stores real-time crop price data from various sources."
+          "description": "Stores real-time crop price data."
         }
       }
     ]
