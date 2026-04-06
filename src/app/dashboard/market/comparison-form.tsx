@@ -8,10 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Loader2, ArrowRightLeft, Store, Users, Globe, Handshake, ShoppingBag, Info, SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation";
-import { addDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { addDocumentNonBlocking } from "@/firebase";
 
 const channelIcons: Record<string, any> = {
   "APMC": Store,
@@ -31,28 +30,24 @@ export function ComparisonForm() {
   const [selectedCrop, setSelectedCrop] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("price-desc");
 
-  // 1. Fetch States
   const statesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, "states");
   }, [firestore]);
   const { data: states, isLoading: loadingStates } = useCollection(statesQuery);
 
-  // 2. Fetch Districts for selected State
   const districtsQuery = useMemoFirebase(() => {
     if (!firestore || !selectedState) return null;
     return collection(firestore, `states/${selectedState}/districts`);
   }, [firestore, selectedState]);
   const { data: districts, isLoading: loadingDistricts } = useCollection(districtsQuery);
 
-  // 3. Fetch Crops
   const cropsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, "crops");
   }, [firestore]);
   const { data: crops, isLoading: loadingCrops } = useCollection(cropsQuery);
 
-  // 4. Fetch Market Prices for selected District and Crop
   const marketPricesQuery = useMemoFirebase(() => {
     if (!firestore || !selectedState || !selectedDistrict || !selectedCrop) return null;
     const path = `states/${selectedState}/districts/${selectedDistrict}/crops/${selectedCrop}/marketPrices`;
@@ -70,7 +65,6 @@ export function ComparisonForm() {
 
   const { data: marketPrices, isLoading: loadingPrices } = useCollection(marketPricesQuery);
 
-  // 5. Save Search History when a complete search is performed
   useEffect(() => {
     if (user && firestore && selectedState && selectedDistrict && selectedCrop) {
       const historyRef = collection(firestore, 'users', user.uid, 'searchHistory');
@@ -102,7 +96,6 @@ export function ComparisonForm() {
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* State Selection */}
             <div className="space-y-2">
               <label className="text-sm font-medium">{t('market.comparison.form.state.label')}</label>
               <Select value={selectedState} onValueChange={(val) => { setSelectedState(val); setSelectedDistrict(""); }}>
@@ -117,7 +110,6 @@ export function ComparisonForm() {
               </Select>
             </div>
 
-            {/* District Selection */}
             <div className="space-y-2">
               <label className="text-sm font-medium">{t('market.comparison.form.district.label')}</label>
               <Select 
@@ -136,12 +128,11 @@ export function ComparisonForm() {
               </Select>
             </div>
 
-            {/* Crop Selection */}
             <div className="space-y-2">
               <label className="text-sm font-medium">{t('market.comparison.form.crop.label')}</label>
               <Select value={selectedCrop} onValueChange={setSelectedCrop}>
                 <SelectTrigger>
-                  <SelectOverlay placeholder={loadingCrops ? "Loading..." : t('market.comparison.form.crop.placeholder')} />
+                  <SelectValue placeholder={loadingCrops ? "Loading..." : t('market.comparison.form.crop.placeholder')} />
                 </SelectTrigger>
                 <SelectContent>
                   {crops?.map((c) => (
@@ -160,7 +151,6 @@ export function ComparisonForm() {
         </CardContent>
       </Card>
 
-      {/* Results Section */}
       {selectedState && selectedDistrict && selectedCrop && (
         <div className="space-y-4 animate-in fade-in-50">
           <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -224,7 +214,7 @@ export function ComparisonForm() {
                             </TableCell>
                             <TableCell>
                               <div className="flex flex-col">
-                                <span className="text-lg font-bold text-primary">₹{item.pricePerQuintToe}</span>
+                                <span className="text-lg font-bold text-primary">₹{item.pricePerQuintal}</span>
                                 <span className="text-[10px] text-muted-foreground">/ quintal</span>
                               </div>
                             </TableCell>
@@ -250,8 +240,4 @@ export function ComparisonForm() {
       )}
     </div>
   );
-}
-
-function SelectOverlay({ placeholder }: { placeholder: string }) {
-    return <SelectValue placeholder={placeholder} />;
 }

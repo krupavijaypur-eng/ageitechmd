@@ -30,7 +30,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tractor, PlusCircle } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
-import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore, useCollection } from '@/firebase';
 import { useState, useMemo } from 'react';
 import {
   collection,
@@ -44,8 +44,6 @@ import { FieldDialog } from '@/app/dashboard/farm/field-dialog';
 import { HarvestDialog } from './harvest-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { WelcomeFarm } from './welcome-farm';
-import type { Farm, Field, Harvest } from './page';
-
 
 export type Farm = {
   id: string;
@@ -134,7 +132,7 @@ export default function FarmPage() {
         const fieldRef = doc(firestore, 'farms', farm.id, 'fields', selectedField.id);
         await deleteDoc(fieldRef);
         toast({ title: 'Field Deleted', description: 'The field has been successfully deleted.' });
-        setFieldDialogOpen(false); // Close the edit dialog if open
+        setFieldDialogOpen(false); 
     } catch (error) {
         console.error('Error deleting field: ', error);
         toast({ variant: 'destructive', title: 'Error', description: 'Could not delete the field.' });

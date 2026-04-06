@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
-import { FirebaseProvider } from '@/firebase';
+import { FirebaseClientProvider } from '@/firebase';
 import { I18nProvider } from '@/hooks/use-translation';
 
 export default function RootLayout({
@@ -24,10 +24,10 @@ export default function RootLayout({
       </head>
       <body className={cn("font-body antialiased min-h-screen bg-background")}>
         <I18nProvider>
-          <FirebaseProvider>
+          <FirebaseClientProvider>
             {children}
             <Toaster />
-          </FirebaseProvider>
+          </FirebaseClientProvider>
         </I18nProvider>
       </body>
     </html>
