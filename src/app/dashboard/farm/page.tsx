@@ -85,28 +85,30 @@ export default function FarmPage() {
   const farmsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return query(collection(firestore, 'users', user.uid, 'farms'));
-  }, [firestore, user]);
+  }, [firestore, user?.uid]);
 
   const { data: farms, isLoading: loadingFarms } = useCollection(farmsQuery);
   
-  // CRITICAL: Memoize the farm object to stabilize downstream queries
+  // Memoize the farm object to stabilize downstream queries
   const farm = useMemo(() => {
       if (!farms || farms.length === 0) return null;
       const f = farms[0];
       return { id: f.id, name: f.name, owner: f.owner, location: f.location, size: f.size } as Farm;
   }, [farms]);
 
+  const farmId = farm?.id;
+
   const fieldsQuery = useMemoFirebase(() => {
-    if (!farm || !firestore || !user) return null;
-    return collection(firestore, 'users', user.uid, 'farms', farm.id, 'fields');
-  }, [farm?.id, firestore, user?.uid]);
+    if (!farmId || !firestore || !user) return null;
+    return collection(firestore, 'users', user.uid, 'farms', farmId, 'fields');
+  }, [farmId, firestore, user?.uid]);
 
   const { data: fields, isLoading: loadingFields } = useCollection(fieldsQuery);
 
   const harvestsQuery = useMemoFirebase(() => {
-    if (!farm || !firestore || !user) return null;
-    return collection(firestore, 'users', user.uid, 'farms', farm.id, 'harvests');
-  }, [farm?.id, firestore, user?.uid]);
+    if (!farmId || !firestore || !user) return null;
+    return collection(firestore, 'users', user.uid, 'farms', farmId, 'harvests');
+  }, [farmId, firestore, user?.uid]);
 
   const { data: harvests, isLoading: loadingHarvests } = useCollection(harvestsQuery);
 
@@ -130,12 +132,10 @@ export default function FarmPage() {
   };
 
   const handleDeleteField = () => {
-    if (!firestore || !farm || !selectedField || !user) return;
+    if (!firestore || !farmId || !selectedField || !user) return;
 
-    const fieldRef = collection(firestore, 'users', user.uid, 'farms', farm.id, 'fields');
-    // We need the doc ref for deletion
     import('firebase/firestore').then(({ doc }) => {
-        const ref = doc(firestore, 'users', user.uid, 'farms', farm.id, 'fields', selectedField.id);
+        const ref = doc(firestore, 'users', user.uid, 'farms', farmId, 'fields', selectedField.id);
         deleteDocumentNonBlocking(ref);
         toast({ title: 'Field Deleted', description: 'The field has been successfully deleted.' });
         setDeleteFieldAlertOpen(false);
