@@ -30,7 +30,7 @@ export function ComparisonForm() {
   const [selectedCrop, setSelectedCrop] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("price-desc");
 
-  // Fetch States from Firestore - No user dependency needed since rules are public
+  // Fetch States from Firestore
   const statesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, "states");
@@ -69,7 +69,7 @@ export function ComparisonForm() {
 
   const { data: marketPrices, isLoading: loadingPrices } = useCollection(marketPricesQuery);
 
-  // Log search history for the user (non-blocking)
+  // Log search history for the user
   useEffect(() => {
     if (user && firestore && selectedState && selectedDistrict && selectedCrop) {
       const historyRef = collection(firestore, 'users', user.uid, 'searchHistory');

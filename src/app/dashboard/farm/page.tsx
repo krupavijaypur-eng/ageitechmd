@@ -82,9 +82,10 @@ export default function FarmPage() {
   const [selectedField, setSelectedField] = useState<Field | null>(null);
   const [selectedHarvest, setSelectedHarvest] = useState<Harvest | null>(null);
 
+  // Correctly memoized farms query
   const farmsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return query(collection(firestore, 'users', user.uid, 'farms'));
+    return collection(firestore, 'users', user.uid, 'farms');
   }, [firestore, user?.uid]);
 
   const { data: farms, isLoading: loadingFarms } = useCollection(farmsQuery);
@@ -98,6 +99,7 @@ export default function FarmPage() {
 
   const farmId = farm?.id;
 
+  // Memoized fields query
   const fieldsQuery = useMemoFirebase(() => {
     if (!farmId || !firestore || !user) return null;
     return collection(firestore, 'users', user.uid, 'farms', farmId, 'fields');
@@ -105,6 +107,7 @@ export default function FarmPage() {
 
   const { data: fields, isLoading: loadingFields } = useCollection(fieldsQuery);
 
+  // Memoized harvests query
   const harvestsQuery = useMemoFirebase(() => {
     if (!farmId || !firestore || !user) return null;
     return collection(firestore, 'users', user.uid, 'farms', farmId, 'harvests');

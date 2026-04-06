@@ -127,32 +127,26 @@
       "description": "Records the parameters of a farmer's market price search.",
       "properties": {
         "id": {
-          "type": "string",
-          "description": "Unique identifier."
+          "type": "string"
         },
         "farmerId": {
-          "type": "string",
-          "description": "Reference to the farmer."
+          "type": "string"
         },
         "searchDate": {
           "type": "string",
           "format": "date-time"
-        },
-        "cropId": {
-          "type": "string"
         },
         "stateId": {
           "type": "string"
         },
         "districtId": {
           "type": "string"
+        },
+        "cropId": {
+          "type": "string"
         }
       },
-      "required": [
-        "id",
-        "farmerId",
-        "searchDate"
-      ]
+      "required": ["farmerId", "searchDate"]
     },
     "MarketPrice": {
       "$schema": "http://json-schema.org/draft-07/schema#",
@@ -181,11 +175,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "id",
-        "pricePerQuintal",
-        "marketType"
-      ]
+      "required": ["pricePerQuintal", "marketType"]
     }
   },
   "auth": {

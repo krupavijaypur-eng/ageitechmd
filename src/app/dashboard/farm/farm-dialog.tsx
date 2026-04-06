@@ -83,6 +83,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
           size: farm.size || 0,
         });
       } else {
+          // Strictly empty farm name by default for new registrations
           form.reset({
               name: '',
               owner: user?.displayName || '',
@@ -99,7 +100,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
       toast({
         variant: "destructive",
         title: "Session Error",
-        description: "Please wait while we initialize your session."
+        description: "Please wait while we initialize your secure session."
       });
       return;
     }
