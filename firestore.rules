@@ -11,6 +11,24 @@ service cloud.firestore {
       return request.auth.uid == userId;
     }
 
+    // Publicly readable agricultural metadata
+    match /states/{stateId} {
+      allow get, list: if true;
+    }
+
+    match /states/{stateId}/districts/{districtId} {
+      allow get, list: if true;
+    }
+
+    match /crops/{cropId} {
+      allow get, list: if true;
+    }
+
+    match /states/{stateId}/districts/{districtId}/crops/{cropId}/marketPrices/{marketPriceId} {
+      allow get, list: if true;
+    }
+
+    // Private farmer data
     match /users/{farmerId} {
       allow get, list: if isOwner(farmerId);
       allow create: if isOwner(farmerId);
@@ -24,26 +42,24 @@ service cloud.firestore {
       allow delete: if isOwner(farmerId);
     }
 
+    match /users/{farmerId}/farms/{farmId}/fields/{fieldId} {
+      allow get, list: if isOwner(farmerId);
+      allow create: if isOwner(farmerId);
+      allow update: if isOwner(farmerId);
+      allow delete: if isOwner(farmerId);
+    }
+
+    match /users/{farmerId}/farms/{farmId}/harvests/{harvestId} {
+      allow get, list: if isOwner(farmerId);
+      allow create: if isOwner(farmerId);
+      allow update: if isOwner(farmerId);
+      allow delete: if isOwner(farmerId);
+    }
+
     match /users/{farmerId}/searchHistory/{searchHistoryId} {
       allow get, list: if isOwner(farmerId);
       allow create: if isOwner(farmerId);
       allow delete: if isOwner(farmerId);
-    }
-
-    match /states/{stateId} {
-      allow get, list: if isSignedIn();
-    }
-
-    match /states/{stateId}/districts/{districtId} {
-      allow get, list: if isSignedIn();
-    }
-
-    match /crops/{cropId} {
-      allow get, list: if isSignedIn();
-    }
-
-    match /states/{stateId}/districts/{districtId}/crops/{cropId}/marketPrices/{marketPriceId} {
-      allow get, list: if isSignedIn();
     }
   }
 }

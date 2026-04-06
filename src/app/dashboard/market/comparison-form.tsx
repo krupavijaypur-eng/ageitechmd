@@ -30,7 +30,7 @@ export function ComparisonForm() {
   const [selectedCrop, setSelectedCrop] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("price-desc");
 
-  // Fetch States from Firestore
+  // Fetch States from Firestore - No user dependency needed since rules are public
   const statesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, "states");

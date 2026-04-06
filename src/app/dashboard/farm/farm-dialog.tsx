@@ -42,7 +42,7 @@ import {
 import { setDocumentNonBlocking, addDocumentNonBlocking, deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 
 const formSchema = z.object({
-  name: z.string().min(2, 'Farm name must be at least 2 characters.'),
+  name: z.string().min(1, 'Farm name is required.'),
   owner: z.string().min(2, 'Owner name must be at least 2 characters.'),
   location: z.string().min(2, 'Location is required.'),
   size: z.coerce.number().positive('Size must be a positive number.'),
@@ -57,7 +57,7 @@ type FarmDialogProps = {
 
 export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: FarmDialogProps) {
   const firestore = useFirestore();
-  const { user, status } = useUser();
+  const { user } = useUser();
   const { toast } = useToast();
   const { t } = useTranslation();
   const [isDeleteAlertOpen, setDeleteAlertOpen] = useState(false);
@@ -98,8 +98,8 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
     if (!firestore || !user) {
       toast({
         variant: "destructive",
-        title: "Initializing...",
-        description: "Please wait a moment while we set up your session."
+        title: "Session Error",
+        description: "Please wait while we initialize your anonymous session."
       });
       return;
     }
@@ -113,7 +113,11 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
           toast({ title: 'Farm Updated', description: 'Your farm details have been successfully updated.' });
           setIsOpen(false);
       } else {
-          const farmData = { ...values, farmerId: user.uid, createdAt: serverTimestamp() };
+          const farmData = { 
+            ...values, 
+            farmerId: user.uid, 
+            createdAt: new Date().toISOString() // Use ISO string for consistency with blueprint
+          };
           addDocumentNonBlocking(collection(firestore, 'users', user.uid, 'farms'), farmData);
           toast({ title: 'Farm Created', description: 'Your farm has been successfully created.' });
           setIsOpen(false);
