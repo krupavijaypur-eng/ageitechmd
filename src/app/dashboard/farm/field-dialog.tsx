@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -23,7 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useFirestore } from '@/firebase';
+import { useFirestore, useUser } from '@/firebase';
 import { doc, setDoc, addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { type Field } from './page';
 import { useToast } from '@/hooks/use-toast';
@@ -48,6 +47,7 @@ type FieldDialogProps = {
 
 export function FieldDialog({ isOpen, setIsOpen, farmId, field, onDelete }: FieldDialogProps) {
   const firestore = useFirestore();
+  const { user } = useUser();
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -82,17 +82,17 @@ export function FieldDialog({ isOpen, setIsOpen, farmId, field, onDelete }: Fiel
 
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (!firestore || !farmId) return;
+    if (!firestore || !farmId || !user) return;
 
     try {
       if (field) {
         // Update existing field
-        const fieldRef = doc(firestore, 'farms', farmId, 'fields', field.id);
+        const fieldRef = doc(firestore, 'users', user.uid, 'farms', farmId, 'fields', field.id);
         await setDoc(fieldRef, values, { merge: true });
         toast({ title: 'Field Updated', description: 'The field details have been successfully updated.' });
       } else {
         // Create new field
-        await addDoc(collection(firestore, 'farms', farmId, 'fields'), {
+        await addDoc(collection(firestore, 'users', user.uid, 'farms', farmId, 'fields'), {
           ...values,
           createdAt: serverTimestamp(),
         });

@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -22,8 +21,8 @@ import { Input } from '@/components/ui/input';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useFirestore } from '@/firebase';
-import { doc, setDoc, serverTimestamp, addDoc, collection, deleteDoc } from 'firebase/firestore';
+import { useFirestore, useUser } from '@/firebase';
+import { doc, serverTimestamp, collection } from 'firebase/firestore';
 import { type Farm } from './page';
 import { useToast } from '@/hooks/use-toast';
 import { useEffect, useState } from 'react';
@@ -57,6 +56,7 @@ type FarmDialogProps = {
 
 export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: FarmDialogProps) {
   const firestore = useFirestore();
+  const { user } = useUser();
   const { toast } = useToast();
   const { t } = useTranslation();
   const [isDeleteAlertOpen, setDeleteAlertOpen] = useState(false);
@@ -84,40 +84,39 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
       } else {
           form.reset({
               name: '',
-              owner: '',
+              owner: user?.displayName || '',
               location: '',
               size: 0,
           })
       }
     }
-  }, [farm, form, isOpen]);
+  }, [farm, form, isOpen, user]);
 
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (!firestore) return;
+    if (!firestore || !user) return;
     setIsSubmitting(true);
 
     if (farm) {
         // Update existing farm
-        const farmRef = doc(firestore, 'farms', farm.id);
+        const farmRef = doc(firestore, 'users', user.uid, 'farms', farm.id);
         setDocumentNonBlocking(farmRef, values, { merge: true });
         toast({ title: 'Farm Updated', description: 'Your farm details have been successfully updated.' });
         setIsOpen(false);
-        setIsSubmitting(false);
     } else {
         // Create new farm
-        const farmData = { ...values, createdAt: serverTimestamp() };
-        addDocumentNonBlocking(collection(firestore, 'farms'), farmData);
+        const farmData = { ...values, farmerId: user.uid, createdAt: serverTimestamp() };
+        addDocumentNonBlocking(collection(firestore, 'users', user.uid, 'farms'), farmData);
         toast({ title: 'Farm Created', description: 'Your farm has been successfully created.' });
         setIsOpen(false);
-        setIsSubmitting(false);
     }
+    setIsSubmitting(false);
   };
 
   const handleDelete = async () => {
-    if (!firestore || !farm) return;
+    if (!firestore || !farm || !user) return;
 
-    const farmRef = doc(firestore, 'farms', farm.id);
+    const farmRef = doc(firestore, 'users', user.uid, 'farms', farm.id);
     deleteDocumentNonBlocking(farmRef);
     toast({ title: 'Farm Deleted', description: 'Your farm has been successfully deleted.' });
     setIsOpen(false);
@@ -219,7 +218,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
               </AlertDialogHeader>
               <AlertDialogFooter>
               <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
+              <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Continue</AlertDialogAction>
               </AlertDialogFooter>
           </AlertDialogContent>
       </AlertDialog>

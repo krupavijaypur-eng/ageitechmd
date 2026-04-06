@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -30,8 +29,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tractor, PlusCircle } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
-import { useFirestore, useCollection } from '@/firebase';
-import { useState, useMemo } from 'react';
+import { useFirestore, useCollection, useUser, useMemoFirebase } from '@/firebase';
+import { useState } from 'react';
 import {
   collection,
   query,
@@ -73,6 +72,7 @@ export type Harvest = {
 export default function FarmPage() {
   const { t } = useTranslation();
   const firestore = useFirestore();
+  const { user } = useUser();
   const { toast } = useToast();
 
   const [isFarmDialogOpen, setFarmDialogOpen] = useState(false);
@@ -83,28 +83,27 @@ export default function FarmPage() {
   const [selectedField, setSelectedField] = useState<Field | null>(null);
   const [selectedHarvest, setSelectedHarvest] = useState<Harvest | null>(null);
 
-  const farmsQuery = useMemo(() => {
-    if (!firestore) return null;
-    return query(collection(firestore, 'farms'));
-  }, [firestore]);
+  const farmsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return query(collection(firestore, 'users', user.uid, 'farms'));
+  }, [firestore, user]);
 
-  const { data: farms, loading: loadingFarms } = useCollection(farmsQuery);
+  const { data: farms, isLoading: loadingFarms } = useCollection(farmsQuery);
   const farm: Farm | null = farms && farms.length > 0 ? { id: farms[0].id, ...farms[0] } as Farm : null;
 
+  const fieldsQuery = useMemoFirebase(() => {
+    if (!farm || !firestore || !user) return null;
+    return collection(firestore, `users/${user.uid}/farms/${farm.id}/fields`);
+  }, [farm, firestore, user]);
 
-  const fieldsQuery = useMemo(() => {
-    if (!farm || !firestore) return null;
-    return collection(firestore, `farms/${farm.id}/fields`);
-  }, [farm, firestore]);
+  const { data: fields, isLoading: loadingFields } = useCollection(fieldsQuery);
 
-  const { data: fields, loading: loadingFields } = useCollection(fieldsQuery);
+  const harvestsQuery = useMemoFirebase(() => {
+    if (!farm || !firestore || !user) return null;
+    return collection(firestore, `users/${user.uid}/farms/${farm.id}/harvests`);
+  }, [farm, firestore, user]);
 
-  const harvestsQuery = useMemo(() => {
-    if (!farm || !firestore) return null;
-    return collection(firestore, `farms/${farm.id}/harvests`);
-  }, [farm, firestore]);
-
-  const { data: harvests, loading: loadingHarvests } = useCollection(harvestsQuery);
+  const { data: harvests, isLoading: loadingHarvests } = useCollection(harvestsQuery);
 
   const handleEditFarm = () => {
     setFarmDialogOpen(true);
@@ -126,10 +125,10 @@ export default function FarmPage() {
   };
 
   const handleDeleteField = async () => {
-    if (!firestore || !farm || !selectedField) return;
+    if (!firestore || !farm || !selectedField || !user) return;
 
     try {
-        const fieldRef = doc(firestore, 'farms', farm.id, 'fields', selectedField.id);
+        const fieldRef = doc(firestore, 'users', user.uid, 'farms', farm.id, 'fields', selectedField.id);
         await deleteDoc(fieldRef);
         toast({ title: 'Field Deleted', description: 'The field has been successfully deleted.' });
         setFieldDialogOpen(false); 
@@ -152,9 +151,12 @@ export default function FarmPage() {
     setHarvestDialogOpen(true);
   };
 
-
   if (loadingFarms) {
-    return <div>Loading...</div>;
+    return (
+        <div className="flex h-[400px] items-center justify-center">
+            <p className="text-muted-foreground">Loading your farm data...</p>
+        </div>
+    );
   }
 
   if (!farm && !loadingFarms) {
@@ -255,7 +257,7 @@ export default function FarmPage() {
               </TableHeader>
               <TableBody>
                 {loadingFields ? (
-                  <TableRow><TableCell colSpan={5} className="text-center">Loading...</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={5} className="text-center">Loading fields...</TableCell></TableRow>
                 ) : fields && fields.length > 0 ? (
                   fields.map((field) => (
                     <TableRow key={field.id} onClick={() => handleEditField(field)} className="cursor-pointer">
@@ -315,7 +317,7 @@ export default function FarmPage() {
               </TableHeader>
               <TableBody>
                 {loadingHarvests ? (
-                  <TableRow><TableCell colSpan={5} className="text-center">Loading...</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={5} className="text-center">Loading harvests...</TableCell></TableRow>
                 ) : harvests && harvests.length > 0 ? (
                   harvests.map((harvest) => (
                     <TableRow key={harvest.id} onClick={() => handleEditHarvest(harvest)} className="cursor-pointer">

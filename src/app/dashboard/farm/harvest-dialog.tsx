@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -22,7 +21,7 @@ import { Input } from '@/components/ui/input';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { useFirestore } from '@/firebase';
+import { useFirestore, useUser } from '@/firebase';
 import { doc, setDoc, addDoc, collection, serverTimestamp, deleteDoc } from 'firebase/firestore';
 import { type Harvest } from './page';
 import { useToast } from '@/hooks/use-toast';
@@ -63,6 +62,7 @@ type HarvestDialogProps = {
 
 export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDialogProps) {
   const firestore = useFirestore();
+  const { user } = useUser();
   const { toast } = useToast();
   const [isDeleteAlertOpen, setDeleteAlertOpen] = useState(false);
 
@@ -101,7 +101,7 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
 
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
-    if (!firestore || !farmId) return;
+    if (!firestore || !farmId || !user) return;
 
     const dataToSave = {
         ...values,
@@ -111,12 +111,12 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
     try {
       if (harvest) {
         // Update existing harvest
-        const harvestRef = doc(firestore, 'farms', farmId, 'harvests', harvest.id);
+        const harvestRef = doc(firestore, 'users', user.uid, 'farms', farmId, 'harvests', harvest.id);
         await setDoc(harvestRef, dataToSave, { merge: true });
         toast({ title: 'Harvest Record Updated', description: 'The harvest record has been successfully updated.' });
       } else {
         // Create new harvest
-        await addDoc(collection(firestore, 'farms', farmId, 'harvests'), {
+        await addDoc(collection(firestore, 'users', user.uid, 'farms', farmId, 'harvests'), {
           ...dataToSave,
           createdAt: serverTimestamp(),
         });
@@ -130,10 +130,10 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
   };
 
   const handleDelete = async () => {
-    if (!firestore || !farmId || !harvest) return;
+    if (!firestore || !farmId || !harvest || !user) return;
 
     try {
-        const harvestRef = doc(firestore, 'farms', farmId, 'harvests', harvest.id);
+        const harvestRef = doc(firestore, 'users', user.uid, 'farms', farmId, 'harvests', harvest.id);
         await deleteDoc(harvestRef);
         toast({ title: 'Harvest Deleted', description: 'The harvest record has been successfully deleted.' });
         setIsOpen(false);
@@ -271,7 +271,7 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                             <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={handleDelete}>Continue</AlertDialogAction>
+                            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">Continue</AlertDialogAction>
                             </AlertDialogFooter>
                         </AlertDialogContent>
                     </AlertDialog>
