@@ -57,7 +57,7 @@ type FarmDialogProps = {
 
 export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: FarmDialogProps) {
   const firestore = useFirestore();
-  const { user } = useUser();
+  const { user, status } = useUser();
   const { toast } = useToast();
   const { t } = useTranslation();
   const [isDeleteAlertOpen, setDeleteAlertOpen] = useState(false);
@@ -66,7 +66,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-        name: '', // Initialized empty as requested
+        name: '', 
         owner: '',
         location: '',
         size: 0,
@@ -98,8 +98,8 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
     if (!firestore || !user) {
       toast({
         variant: "destructive",
-        title: "Authentication Required",
-        description: "Please sign in to manage your farm."
+        title: "Initializing...",
+        description: "Please wait a moment while we set up your session."
       });
       return;
     }
@@ -108,13 +108,11 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
 
     try {
       if (farm) {
-          // Update existing farm
           const farmRef = doc(firestore, 'users', user.uid, 'farms', farm.id);
           setDocumentNonBlocking(farmRef, values, { merge: true });
           toast({ title: 'Farm Updated', description: 'Your farm details have been successfully updated.' });
           setIsOpen(false);
       } else {
-          // Create new farm
           const farmData = { ...values, farmerId: user.uid, createdAt: serverTimestamp() };
           addDocumentNonBlocking(collection(firestore, 'users', user.uid, 'farms'), farmData);
           toast({ title: 'Farm Created', description: 'Your farm has been successfully created.' });

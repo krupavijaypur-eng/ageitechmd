@@ -12,6 +12,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { status } = useUser();
 
   // Ensure user is signed in (anonymously or otherwise) to satisfy Firestore security rules
+  // This allows "no-auth" experience while maintaining data segregation.
   useEffect(() => {
     if (auth && status === 'unauthenticated') {
       initiateAnonymousSignIn(auth);
