@@ -2,73 +2,54 @@
 {
   "entities": {
     "FarmerProfile": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "FarmerProfile",
       "type": "object",
       "description": "Manages a farmer's personal information and contact details.",
       "properties": {
         "id": {
-          "type": "string",
-          "description": "Unique identifier for the FarmerProfile entity."
+          "type": "string"
         },
         "name": {
-          "type": "string",
-          "description": "The full name of the farmer."
+          "type": "string"
         },
         "contactEmail": {
           "type": "string",
-          "description": "The primary email address of the farmer.",
           "format": "email"
         }
       },
-      "required": [
-        "id",
-        "name"
-      ]
+      "required": ["id", "name"]
     },
     "Farm": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Farm",
       "type": "object",
       "description": "Represents a single farm unit owned or managed by a farmer.",
       "properties": {
         "id": {
-          "type": "string",
-          "description": "Unique identifier for the Farm entity."
+          "type": "string"
         },
         "farmerId": {
-          "type": "string",
-          "description": "Reference to the FarmerProfile who owns this farm."
+          "type": "string"
         },
         "name": {
-          "type": "string",
-          "description": "Name of the farm."
+          "type": "string"
         },
         "owner": {
-          "type": "string",
-          "description": "The registered owner's name."
+          "type": "string"
         },
         "location": {
-          "type": "string",
-          "description": "Geographical location of the farm."
+          "type": "string"
         },
         "size": {
-          "type": "number",
-          "description": "Area in acres."
+          "type": "number"
         },
         "createdAt": {
           "type": "string",
           "format": "date-time"
         }
       },
-      "required": [
-        "id",
-        "farmerId",
-        "name"
-      ]
+      "required": ["id", "farmerId", "name"]
     },
     "Field": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Field",
       "type": "object",
       "description": "Represents a specific field within a farm.",
@@ -93,7 +74,6 @@
       "required": ["name", "size", "crop", "status"]
     },
     "Harvest": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Harvest",
       "type": "object",
       "description": "Records a single harvest event.",
@@ -121,7 +101,6 @@
       "required": ["crop", "quantity", "unit", "date", "quality"]
     },
     "SearchHistory": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "SearchHistory",
       "type": "object",
       "description": "Records the parameters of a farmer's market price search.",
@@ -149,7 +128,6 @@
       "required": ["farmerId", "searchDate"]
     },
     "MarketPrice": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "MarketPrice",
       "type": "object",
       "description": "Stores real-time crop price data.",
@@ -179,73 +157,32 @@
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "users/{farmerId}",
-        "definition": {
-          "entityName": "FarmerProfile",
-          "schema": {
-            "$ref": "#/backend/entities/FarmerProfile"
-          },
-          "description": "Stores a farmer's profile."
-        }
-      },
-      {
-        "path": "users/{farmerId}/farms/{farmId}",
-        "definition": {
-          "entityName": "Farm",
-          "schema": {
-            "$ref": "#/backend/entities/Farm"
-          },
-          "description": "Stores details of a farm."
-        }
-      },
-      {
-        "path": "users/{farmerId}/farms/{farmId}/fields/{fieldId}",
-        "definition": {
-          "entityName": "Field",
-          "schema": {
-            "$ref": "#/backend/entities/Field"
-          },
-          "description": "Stores details of a field."
-        }
-      },
-      {
-        "path": "users/{farmerId}/farms/{farmId}/harvests/{harvestId}",
-        "definition": {
-          "entityName": "Harvest",
-          "schema": {
-            "$ref": "#/backend/entities/Harvest"
-          },
-          "description": "Stores details of a harvest."
-        }
-      },
-      {
-        "path": "users/{farmerId}/searchHistory/{searchHistoryId}",
-        "definition": {
-          "entityName": "SearchHistory",
-          "schema": {
-            "$ref": "#/backend/entities/SearchHistory"
-          },
-          "description": "Records a farmer's search history."
-        }
-      },
-      {
-        "path": "states/{stateId}/districts/{districtId}/crops/{cropId}/marketPrices/{marketPriceId}",
-        "definition": {
-          "entityName": "MarketPrice",
-          "schema": {
-            "$ref": "#/backend/entities/MarketPrice"
-          },
-          "description": "Stores real-time crop price data."
-        }
-      }
-    ]
+    "/users/{farmerId}": {
+      "schema": "FarmerProfile",
+      "description": "Stores a farmer's profile."
+    },
+    "/users/{farmerId}/farms/{farmId}": {
+      "schema": "Farm",
+      "description": "Stores details of a farm."
+    },
+    "/users/{farmerId}/farms/{farmId}/fields/{fieldId}": {
+      "schema": "Field",
+      "description": "Stores details of a field."
+    },
+    "/users/{farmerId}/farms/{farmId}/harvests/{harvestId}": {
+      "schema": "Harvest",
+      "description": "Stores details of a harvest."
+    },
+    "/users/{farmerId}/searchHistory/{searchHistoryId}": {
+      "schema": "SearchHistory",
+      "description": "Records a farmer's search history."
+    },
+    "/states/{stateId}/districts/{districtId}/crops/{cropId}/marketPrices/{marketPriceId}": {
+      "schema": "MarketPrice",
+      "description": "Stores real-time crop price data."
+    }
   }
 }

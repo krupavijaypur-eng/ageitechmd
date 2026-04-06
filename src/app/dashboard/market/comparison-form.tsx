@@ -8,16 +8,25 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Loader2, ArrowRightLeft, Store, Users, Globe, Handshake, ShoppingBag, Info, SlidersHorizontal } from "lucide-react";
+import { Loader2, ArrowRightLeft, Store, Users, Globe, Handshake, ShoppingBag, Info, SlidersHorizontal } from "lucide-center";
 import { useTranslation } from "@/hooks/use-translation";
 import { addDocumentNonBlocking } from "@/firebase";
 
+// Fixed Icon Imports
+import { 
+  Store as StoreIcon, 
+  Users as UsersIcon, 
+  Globe as GlobeIcon, 
+  Handshake as HandshakeIcon, 
+  ShoppingBag as ShoppingBagIcon 
+} from "lucide-react";
+
 const channelIcons: Record<string, any> = {
-  "APMC": Store,
-  "Private Buyer": Users,
-  "Contract Farming": Handshake,
-  "e-NAM": Globe,
-  "Direct Sales": ShoppingBag,
+  "APMC": StoreIcon,
+  "Private Buyer": UsersIcon,
+  "Contract Farming": HandshakeIcon,
+  "e-NAM": GlobeIcon,
+  "Direct Sales": ShoppingBagIcon,
 };
 
 export function ComparisonForm() {
