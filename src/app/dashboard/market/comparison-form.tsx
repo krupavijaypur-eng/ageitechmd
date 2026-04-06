@@ -1,32 +1,32 @@
-
 'use client';
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useFirestore, useCollection, useMemoFirebase, useUser } from "@/firebase";
-import { collection, query, orderBy, where, CollectionReference, Query } from "firebase/firestore";
+import { collection, query, orderBy, CollectionReference, Query } from "firebase/firestore";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Loader2, ArrowRightLeft, Store, Users, Globe, Handshake, ShoppingBag, Info, SlidersHorizontal } from "lucide-center";
+import { 
+  Loader2, 
+  ArrowRightLeft, 
+  Store, 
+  Users, 
+  Globe, 
+  Handshake, 
+  ShoppingBag, 
+  Info, 
+  SlidersHorizontal 
+} from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation";
 import { addDocumentNonBlocking } from "@/firebase";
 
-// Fixed Icon Imports
-import { 
-  Store as StoreIcon, 
-  Users as UsersIcon, 
-  Globe as GlobeIcon, 
-  Handshake as HandshakeIcon, 
-  ShoppingBag as ShoppingBagIcon 
-} from "lucide-react";
-
 const channelIcons: Record<string, any> = {
-  "APMC": StoreIcon,
-  "Private Buyer": UsersIcon,
-  "Contract Farming": HandshakeIcon,
-  "e-NAM": GlobeIcon,
-  "Direct Sales": ShoppingBagIcon,
+  "APMC": Store,
+  "Private Buyer": Users,
+  "Contract Farming": Handshake,
+  "e-NAM": Globe,
+  "Direct Sales": ShoppingBag,
 };
 
 export function ComparisonForm() {
