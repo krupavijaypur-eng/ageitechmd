@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from "react";
@@ -39,28 +40,24 @@ export function ComparisonForm() {
   const [selectedCrop, setSelectedCrop] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("price-desc");
 
-  // Fetch States from Firestore
   const statesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, "states");
   }, [firestore]);
   const { data: states, isLoading: loadingStates } = useCollection(statesQuery);
 
-  // Fetch Districts based on selected State
   const districtsQuery = useMemoFirebase(() => {
     if (!firestore || !selectedState) return null;
     return collection(firestore, `states/${selectedState}/districts`);
   }, [firestore, selectedState]);
   const { data: districts, isLoading: loadingDistricts } = useCollection(districtsQuery);
 
-  // Fetch Crops
   const cropsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
     return collection(firestore, "crops");
   }, [firestore]);
   const { data: crops, isLoading: loadingCrops } = useCollection(cropsQuery);
 
-  // Fetch Market Prices based on selection
   const marketPricesQuery = useMemoFirebase(() => {
     if (!firestore || !selectedState || !selectedDistrict || !selectedCrop) return null;
     const path = `states/${selectedState}/districts/${selectedDistrict}/crops/${selectedCrop}/marketPrices`;
@@ -78,7 +75,6 @@ export function ComparisonForm() {
 
   const { data: marketPrices, isLoading: loadingPrices } = useCollection(marketPricesQuery);
 
-  // Log search history for the user
   useEffect(() => {
     if (user && firestore && selectedState && selectedDistrict && selectedCrop) {
       const historyRef = collection(firestore, 'users', user.uid, 'searchHistory');

@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -80,7 +81,6 @@ export default function FarmPage() {
   const [selectedField, setSelectedField] = useState<Field | null>(null);
   const [selectedHarvest, setSelectedHarvest] = useState<Harvest | null>(null);
 
-  // Stable query for user's farms
   const farmsQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
     return collection(firestore, 'users', user.uid, 'farms');
@@ -88,7 +88,6 @@ export default function FarmPage() {
 
   const { data: farms, isLoading: loadingFarms } = useCollection(farmsQuery);
   
-  // Memoize first farm ID for stable sub-collections
   const farmId = useMemo(() => {
       if (!farms || farms.length === 0) return null;
       return farms[0].id;
@@ -100,7 +99,6 @@ export default function FarmPage() {
     return { id: f.id, name: f.name, owner: f.owner, location: f.location, size: f.size } as Farm;
   }, [farms]);
 
-  // Stable query for fields
   const fieldsQuery = useMemoFirebase(() => {
     if (!farmId || !firestore || !user?.uid) return null;
     return collection(firestore, 'users', user.uid, 'farms', farmId, 'fields');
@@ -108,7 +106,6 @@ export default function FarmPage() {
 
   const { data: fields, isLoading: loadingFields } = useCollection(fieldsQuery);
 
-  // Stable query for harvests
   const harvestsQuery = useMemoFirebase(() => {
     if (!farmId || !firestore || !user?.uid) return null;
     return collection(firestore, 'users', user.uid, 'farms', farmId, 'harvests');
