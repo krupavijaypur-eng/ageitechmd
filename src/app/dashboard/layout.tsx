@@ -1,4 +1,3 @@
-
 'use client';
 import { useEffect, type ReactNode } from "react";
 import { SidebarProvider, Sidebar, SidebarTrigger } from "@/components/ui/sidebar";
@@ -11,8 +10,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const auth = useAuth();
   const { status } = useUser();
 
-  // Ensure user is signed in (anonymously or otherwise) to satisfy Firestore security rules
-  // This allows "no-auth" experience while maintaining data segregation.
+  // Robust initialization of anonymous session to ensure user-segregated data storage
+  // and compliance with Firestore security rules without forcing manual login.
   useEffect(() => {
     if (auth && status === 'unauthenticated') {
       initiateAnonymousSignIn(auth);

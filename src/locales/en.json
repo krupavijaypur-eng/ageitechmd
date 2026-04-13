@@ -1,4 +1,3 @@
-
 {
   "appName": "CropAssist AI",
   "poweredBy": "Powered by Generative AI",
@@ -182,7 +181,9 @@
         "harvested": "Harvested",
         "planting": "Planting",
         "fallow": "Fallow"
-      }
+      },
+      "deleted": "Field Deleted",
+      "deletedDesc": "The field has been successfully deleted from your farm records."
     },
     "harvest": {
       "title": "Harvest History",

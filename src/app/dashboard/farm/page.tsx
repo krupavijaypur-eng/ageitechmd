@@ -80,7 +80,7 @@ export default function FarmPage() {
   const [selectedField, setSelectedField] = useState<Field | null>(null);
   const [selectedHarvest, setSelectedHarvest] = useState<Harvest | null>(null);
 
-  // Memoized farms query
+  // Stable query for user's farms
   const farmsQuery = useMemoFirebase(() => {
     if (!firestore || !user?.uid) return null;
     return collection(firestore, 'users', user.uid, 'farms');
@@ -88,19 +88,19 @@ export default function FarmPage() {
 
   const { data: farms, isLoading: loadingFarms } = useCollection(farmsQuery);
   
-  // Memoize the farm object ID to stabilize downstream queries
+  // Memoize first farm ID for stable sub-collections
   const farmId = useMemo(() => {
       if (!farms || farms.length === 0) return null;
       return farms[0].id;
   }, [farms]);
 
-  const farm = useMemo(() => {
+  const currentFarm = useMemo(() => {
     if (!farms || farms.length === 0) return null;
     const f = farms[0];
     return { id: f.id, name: f.name, owner: f.owner, location: f.location, size: f.size } as Farm;
   }, [farms]);
 
-  // Memoized fields query
+  // Stable query for fields
   const fieldsQuery = useMemoFirebase(() => {
     if (!farmId || !firestore || !user?.uid) return null;
     return collection(firestore, 'users', user.uid, 'farms', farmId, 'fields');
@@ -108,7 +108,7 @@ export default function FarmPage() {
 
   const { data: fields, isLoading: loadingFields } = useCollection(fieldsQuery);
 
-  // Memoized harvests query
+  // Stable query for harvests
   const harvestsQuery = useMemoFirebase(() => {
     if (!farmId || !firestore || !user?.uid) return null;
     return collection(firestore, 'users', user.uid, 'farms', farmId, 'harvests');
@@ -141,7 +141,7 @@ export default function FarmPage() {
     import('firebase/firestore').then(({ doc }) => {
         const ref = doc(firestore, 'users', user.uid, 'farms', farmId, 'fields', selectedField.id);
         deleteDocumentNonBlocking(ref);
-        toast({ title: 'Field Deleted', description: 'The field has been successfully deleted.' });
+        toast({ title: t('farm.fields.deleted'), description: t('farm.fields.deletedDesc') });
         setDeleteFieldAlertOpen(false);
         setSelectedField(null);
     });
@@ -166,7 +166,7 @@ export default function FarmPage() {
     );
   }
 
-  if (!farm) {
+  if (!currentFarm) {
     return (
         <div className="flex flex-col items-center justify-center h-[60vh] text-center space-y-4 p-4 border rounded-xl bg-card">
             <Tractor className="w-16 h-16 text-muted-foreground" />
@@ -185,19 +185,19 @@ export default function FarmPage() {
       <FarmDialog
         isOpen={isFarmDialogOpen}
         setIsOpen={setFarmDialogOpen}
-        farm={farm}
+        farm={currentFarm}
       />
       <FieldDialog
           isOpen={isFieldDialogOpen}
           setIsOpen={setFieldDialogOpen}
-          farmId={farm.id}
+          farmId={currentFarm.id}
           field={selectedField}
           onDelete={handleDeleteFieldRequest}
       />
       <HarvestDialog
           isOpen={isHarvestDialogOpen}
           setIsOpen={setHarvestDialogOpen}
-          farmId={farm.id}
+          farmId={currentFarm.id}
           harvest={selectedHarvest}
       />
 
@@ -231,19 +231,19 @@ export default function FarmPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm p-4 border rounded-lg bg-muted/50">
             <div>
               <p className="text-muted-foreground">{t('farm.farmName')}</p>
-              <p className="font-medium">{farm.name}</p>
+              <p className="font-medium">{currentFarm.name}</p>
             </div>
             <div>
               <p className="text-muted-foreground">{t('farm.owner')}</p>
-              <p className="font-medium">{farm.owner}</p>
+              <p className="font-medium">{currentFarm.owner}</p>
             </div>
             <div>
               <p className="text-muted-foreground">{t('farm.location')}</p>
-              <p className="font-medium">{farm.location}</p>
+              <p className="font-medium">{currentFarm.location}</p>
             </div>
             <div>
               <p className="text-muted-foreground">{t('farm.totalSize')}</p>
-              <p className="font-medium">{farm.size} acres</p>
+              <p className="font-medium">{currentFarm.size} acres</p>
             </div>
           </div>
         </CardContent>
@@ -285,11 +285,6 @@ export default function FarmPage() {
                               : field.status === 'Growing'
                               ? 'default'
                               : 'outline'
-                          }
-                          className={
-                            field.status === 'Growing'
-                              ? 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300'
-                              : ''
                           }
                         >
                           {t(`farm.fields.statuses.${field.status.toLowerCase()}`)}

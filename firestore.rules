@@ -10,7 +10,7 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    // Publicly readable agricultural metadata
+    // Publicly readable agricultural metadata (States, Districts, Crops, and general Prices)
     match /states/{stateId} {
       allow get, list: if true;
       match /districts/{districtId} {
