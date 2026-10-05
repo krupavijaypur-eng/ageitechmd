@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -67,13 +66,14 @@ export function HarvestDialog({ isOpen, setIsOpen, farmId, harvest }: HarvestDia
   const { toast } = useToast();
   const [isDeleteAlertOpen, setDeleteAlertOpen] = useState(false);
 
+  // Use a static date for default values to prevent SSR hydration mismatch
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
         crop: '',
         quantity: 0,
         unit: 'Quintals',
-        date: new Date(),
+        date: new Date('2025-01-01'), 
         quality: 'A-Grade',
     }
   });
