@@ -69,7 +69,7 @@ export type Harvest = {
 export default function FarmPage() {
   const { t } = useTranslation();
   const firestore = useFirestore();
-  const { user, isUserLoading } = useUser();
+  const { user, isUserLoading, status } = useUser();
   const { toast } = useToast();
 
   const [isFarmDialogOpen, setFarmDialogOpen] = useState(false);
@@ -150,7 +150,16 @@ export default function FarmPage() {
     setHarvestDialogOpen(true);
   };
 
-  if (isUserLoading || loadingFarms) {
+  if (isUserLoading || status === 'loading') {
+    return (
+        <div className="flex h-[400px] items-center justify-center flex-col gap-4">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="text-muted-foreground">Initializing secure session...</p>
+        </div>
+    );
+  }
+
+  if (loadingFarms) {
     return (
         <div className="flex h-[400px] items-center justify-center flex-col gap-4">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />

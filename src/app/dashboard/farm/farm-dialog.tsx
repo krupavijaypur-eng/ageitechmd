@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -133,6 +132,11 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
       setIsOpen(false);
     } catch (e) {
       console.error(e);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "An unexpected error occurred while saving your farm."
+      });
     } finally {
       setIsSubmitting(false);
     }
