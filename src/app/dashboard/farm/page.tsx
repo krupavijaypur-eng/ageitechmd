@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -88,16 +87,13 @@ export default function FarmPage() {
 
   const { data: farms, isLoading: loadingFarms } = useCollection(farmsQuery);
   
-  const farmId = useMemo(() => {
-      if (!farms || farms.length === 0) return null;
-      return farms[0].id;
-  }, [farms]);
-
   const currentFarm = useMemo(() => {
     if (!farms || farms.length === 0) return null;
     const f = farms[0];
     return { id: f.id, name: f.name, owner: f.owner, location: f.location, size: f.size } as Farm;
   }, [farms]);
+
+  const farmId = currentFarm?.id;
 
   const fieldsQuery = useMemoFirebase(() => {
     if (!farmId || !firestore || !user?.uid) return null;
