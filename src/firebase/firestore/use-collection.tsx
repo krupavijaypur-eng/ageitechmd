@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -80,10 +79,6 @@ export function useCollection<T = any>(
 
     return () => unsubscribe();
   }, [memoizedTargetRefOrQuery]);
-
-  if (memoizedTargetRefOrQuery && !isMemoized(memoizedTargetRefOrQuery)) {
-    throw new Error('Firestore target was not properly memoized using useMemoFirebase');
-  }
 
   return { data, isLoading, error };
 }
