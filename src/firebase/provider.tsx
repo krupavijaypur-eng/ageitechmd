@@ -136,8 +136,7 @@ export const useFirebaseApp = (): FirebaseApp => {
 };
 
 /**
- * Syncrhonously registers memoized Firestore objects to prevent race conditions 
- * during initial render cycles in hooks like useCollection.
+ * Registers memoized Firestore objects.
  */
 export function useMemoFirebase<T>(factory: () => T, deps: DependencyList): T {
   const memoized = useMemo(() => {

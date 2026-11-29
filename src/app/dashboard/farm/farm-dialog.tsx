@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -82,7 +83,6 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
           size: farm.size || 0,
         });
       } else {
-          // Strictly empty farm name by default for new registrations
           form.reset({
               name: '',
               owner: user?.displayName || '',
@@ -107,6 +107,16 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
     setIsSubmitting(true);
 
     try {
+      // Ensure user profile exists
+      if (isFirstFarm) {
+        const userRef = doc(firestore, 'users', user.uid);
+        setDocumentNonBlocking(userRef, {
+          id: user.uid,
+          name: user.displayName || 'Anonymous Farmer',
+          contactEmail: user.email || '',
+        }, { merge: true });
+      }
+
       if (farm) {
           const farmRef = doc(firestore, 'users', user.uid, 'farms', farm.id);
           setDocumentNonBlocking(farmRef, values, { merge: true });
@@ -118,7 +128,7 @@ export function FarmDialog({ isOpen, setIsOpen, farm, isFirstFarm = false }: Far
             createdAt: new Date().toISOString()
           };
           addDocumentNonBlocking(collection(firestore, 'users', user.uid, 'farms'), farmData);
-          toast({ title: 'Farm Created', description: 'Your new farm has been registered.' });
+          toast({ title: 'Farm Registered', description: 'Your new farm has been registered.' });
       }
       setIsOpen(false);
     } catch (e) {
