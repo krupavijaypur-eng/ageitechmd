@@ -52,9 +52,9 @@ export function ComparisonForm() {
   const { data: districts, isLoading: loadingDistricts } = useCollection(districtsQuery);
 
   const cropsQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
-    return collection(firestore, "crops");
-  }, [firestore]);
+    if (!firestore || !selectedState || !selectedDistrict) return null;
+    return collection(firestore, `states/${selectedState}/districts/${selectedDistrict}/crops`);
+  }, [firestore, selectedState, selectedDistrict]);
   const { data: crops, isLoading: loadingCrops } = useCollection(cropsQuery);
 
   const marketPricesQuery = useMemoFirebase(() => {
@@ -107,7 +107,7 @@ export function ComparisonForm() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
               <label className="text-sm font-medium">{t('market.comparison.form.state.label')}</label>
-              <Select value={selectedState} onValueChange={(val) => { setSelectedState(val); setSelectedDistrict(""); }}>
+              <Select value={selectedState} onValueChange={(val) => { setSelectedState(val); setSelectedDistrict(""); setSelectedCrop(""); }}>
                 <SelectTrigger>
                   <SelectValue placeholder={loadingStates ? "Loading..." : t('market.comparison.form.state.placeholder')} />
                 </SelectTrigger>
@@ -123,7 +123,7 @@ export function ComparisonForm() {
               <label className="text-sm font-medium">{t('market.comparison.form.district.label')}</label>
               <Select 
                 value={selectedDistrict} 
-                onValueChange={setSelectedDistrict} 
+                onValueChange={(val) => { setSelectedDistrict(val); setSelectedCrop(""); }} 
                 disabled={!selectedState || loadingDistricts}
               >
                 <SelectTrigger>
@@ -139,7 +139,11 @@ export function ComparisonForm() {
 
             <div className="space-y-2">
               <label className="text-sm font-medium">{t('market.comparison.form.crop.label')}</label>
-              <Select value={selectedCrop} onValueChange={setSelectedCrop}>
+              <Select 
+                value={selectedCrop} 
+                onValueChange={setSelectedCrop}
+                disabled={!selectedDistrict || loadingCrops}
+              >
                 <SelectTrigger>
                   <SelectValue placeholder={loadingCrops ? "Loading..." : t('market.comparison.form.crop.placeholder')} />
                 </SelectTrigger>
