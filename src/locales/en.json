@@ -1,3 +1,4 @@
+
 {
   "appName": "CropAssist AI",
   "poweredBy": "Powered by Generative AI",
@@ -8,10 +9,10 @@
   },
   "nav": {
     "dashboard": "Dashboard",
-    "recommendations": "Recommendations",
+    "recommendations": "Crop Recommendations",
     "marketPrices": "Market Prices",
-    "diagnosis": "Diagnosis",
-    "myFarm": "My Farm"
+    "diagnosis": "Pest Diagnosis",
+    "advisory": "Crop Advisory"
   },
   "userNav": {
     "profile": "Profile",
@@ -31,199 +32,70 @@
     "goTo": "Go to",
     "features": {
       "recommendations": {
-        "title": "Crop Recommendations",
-        "description": "Get AI-powered suggestions for the best crops to plant based on your soil and market conditions."
+        "title": "AI Recommendations",
+        "description": "Get deep AI-powered suggestions based on detailed soil analysis and market trends."
       },
       "comparison": {
-        "title": "All-India Price Comparison",
-        "description": "Compare real-time crop prices across Mandis, private buyers, and digital channels in India."
+        "title": "Market Comparison",
+        "description": "Compare real-time crop prices across Mandis and private buyers in India."
       },
       "market": {
         "title": "Price Predictions",
-        "description": "Stay ahead of the market with accurate AI price predictions for your upcoming harvests."
+        "description": "Stay ahead with AI price predictions for your upcoming harvests."
       },
       "diagnosis": {
-        "title": "Pest & Disease Diagnosis",
-        "description": "Upload a photo of a plant to diagnose pests and diseases."
+        "title": "Pest & Disease",
+        "description": "Upload a photo of a plant to diagnose health issues instantly."
       },
-      "farm": {
-        "title": "Manage Your Farm",
-        "description": "Keep track of your farm's data, fields, and harvest statistics all in one place."
+      "advisory": {
+        "title": "Crop Advisory",
+        "description": "Get quick, expert-backed growing tips and fertilizer guides for your crops."
       }
     }
   },
-  "recommendations": {
-    "title": "Crop Recommendation",
-    "description": "Enter your farm's details to receive AI-powered crop recommendations. Our tool analyzes soil data and market trends to suggest the most profitable crops for you.",
+  "advisory": {
+    "title": "Crop Advisory Tool",
+    "description": "Quick expert guidance for your growing season. Select your crop and conditions to see recommended practices.",
     "form": {
-      "title": "Farm Data",
-      "soilAnalysis": {
-        "label": "Soil Analysis",
-        "placeholder": "e.g., pH: 6.5, Nitrogen: High, Phosphorus: Medium, Potassium: Low",
-        "description": "Enter the results from your soil test."
+      "crop": "Select Crop",
+      "soil": "Select Soil Type",
+      "area": "Land Area (Acres)",
+      "irrigation": "Irrigation Type",
+      "submit": "Get Crop Advisory",
+      "validation": "Please fill all fields and enter a valid land area.",
+      "crops": {
+        "Rice": "Rice",
+        "Wheat": "Wheat",
+        "Maize": "Maize",
+        "Cotton": "Cotton",
+        "Sugarcane": "Sugarcane",
+        "Groundnut": "Groundnut",
+        "Tomato": "Tomato",
+        "Onion": "Onion",
+        "Soybean": "Soybean"
       },
-      "marketTrends": {
-        "label": "Market Trends",
-        "placeholder": "e.g., High demand for organic vegetables, stable prices for corn.",
-        "description": "Describe any local or regional market trends you're aware of."
+      "soils": {
+        "Red": "Red Soil",
+        "Black": "Black Soil",
+        "Alluvial": "Alluvial Soil",
+        "Sandy": "Sandy Soil",
+        "Clay": "Clay Soil"
       },
-      "location": {
-        "label": "Location",
-        "placeholder": "e.g., Central Valley, California",
-        "description": "The geographical location of your farm."
-      },
-      "farmSize": {
-        "label": "Farm Size (acres)",
-        "placeholder": "e.g., 50",
-        "description": "The total acreage of your farm."
-      },
-      "submit": "Get Recommendations",
-      "loading": "Generating recommendations...",
-      "error": {
-        "title": "An error occurred.",
-        "description": "Failed to get crop recommendations. Please try again."
+      "irrigationTypes": {
+        "Rainfed": "Rainfed",
+        "Borewell": "Borewell",
+        "Canal": "Canal",
+        "Drip": "Drip Irrigation"
       }
     },
     "result": {
-      "title": "AI-Powered Recommendations",
-      "recommendedCrops": "Recommended Crops",
-      "rationale": "Rationale"
-    }
-  },
-  "market": {
-    "title": "Market Analysis",
-    "description": "Get future price predictions and compare market prices across different channels in India.",
-    "tabs": {
-      "prediction": "Price Prediction",
-      "comparison": "Price Comparison"
-    },
-    "form": {
-      "title": "Prediction Inputs",
-      "crop": {
-        "label": "Crop",
-        "placeholder": "e.g., Wheat"
-      },
-      "location": {
-        "label": "Location",
-        "placeholder": "e.g., Kansas, USA"
-      },
-      "timeHorizon": {
-        "label": "Time Horizon",
-        "placeholder": "Select a time horizon",
-        "3months": "3 months",
-        "6months": "6 months",
-        "1year": "1 year"
-      },
-      "submit": "Predict Price",
-      "loading": "Predicting market price...",
-      "error": {
-        "title": "An error occurred.",
-        "description": "Failed to get market price prediction. Please try again."
-      }
-    },
-    "result": {
-      "title": "Market Price Prediction",
-      "predictedPrice": "Predicted Price",
-      "confidence": "Confidence",
-      "factors": "Influencing Factors"
-    },
-    "comparison": {
-      "form": {
-        "title": "All-India Price Comparison",
-        "description": "Real-time comparison across APMC, e-NAM, private buyers, and more.",
-        "reset": "Reset Filters",
-        "crop": {
-          "label": "Select Crop",
-          "placeholder": "Choose a crop"
-        },
-        "state": {
-          "label": "Select State",
-          "placeholder": "Choose a state"
-        },
-        "district": {
-          "label": "Select District",
-          "placeholder": "Choose a district"
-        }
-      },
-      "filter": {
-        "highestPrice": "Highest Price First",
-        "latestUpdate": "Recently Updated"
-      },
-      "result": {
-        "title": "Market Channel Comparisons",
-        "channel": "Market Type",
-        "buyer": "Buyer / Market Name",
-        "price": "Price",
-        "updated": "Last Updated",
-        "noData": "No market price data found for the selected combination."
-      }
-    }
-  },
-  "farm": {
-    "title": "My Farm",
-    "description": "An overview of your farm's assets and performance to help you manage effectively.",
-    "farmName": "Farm Name",
-    "owner": "Owner",
-    "location": "Location",
-    "totalSize": "Total Size",
-    "editDetails": "Edit Farm Details",
-    "deleteFarm": "Delete Farm",
-    "fields": {
-      "title": "Fields",
-      "addField": "Add Field",
-      "noFields": "No fields added yet. Click 'Add Field' to get started.",
-      "name": "Field Name",
-      "size": "Size (acres)",
-      "currentCrop": "Current Crop",
-      "status": "Status",
-      "statuses": {
-        "growing": "Growing",
-        "harvested": "Harvested",
-        "planting": "Planting",
-        "fallow": "Fallow"
-      },
-      "deleted": "Field Deleted",
-      "deletedDesc": "The field has been successfully deleted from your farm records."
-    },
-    "harvest": {
-      "title": "Harvest History",
-      "addHarvest": "Add Harvest Record",
-      "noHarvests": "No harvest records yet. Click 'Add Harvest Record' to get started.",
-      "crop": "Crop",
-      "quantity": "Quantity",
-      "date": "Harvest Date",
-      "quality": "Quality"
-    }
-  },
-  "diagnosis": {
-    "title": "Pest & Disease Diagnosis",
-    "description": "Upload a photo of a plant to get an AI-powered diagnosis for pests and diseases.",
-    "form": {
-      "title": "Diagnosis Input",
-      "photo": {
-        "label": "Photo of Plant",
-        "description": "Upload a clear photo of the affected plant (max 5MB)."
-      },
-      "description": {
-        "label": "Problem Description",
-        "placeholder": "e.g., The leaves are turning yellow and have brown spots.",
-        "description": "Describe the symptoms you've observed."
-      },
-      "submit": "Diagnose Plant",
-      "loading": "AI is analyzing your plant...",
-      "error": {
-        "title": "An error occurred.",
-        "description": "Failed to get plant diagnosis. Please try again."
-      }
-    },
-    "result": {
-      "title": "AI Diagnosis Result",
-      "healthStatus": "Health Status",
-      "healthy": "Healthy",
-      "unhealthy": "Unhealthy",
-      "plantName": "Plant Name",
-      "diagnosis": "Diagnosis",
-      "remediation": "Recommended Remediation"
+      "title": "Advisory Results",
+      "suitableSoil": "Suitable Soil",
+      "recommendedIrrigation": "Recommended Irrigation",
+      "fertilizer": "Fertilizer Guidance",
+      "tips": "Growing Tips",
+      "duration": "Estimated Duration",
+      "precautions": "Precautions"
     }
   }
 }

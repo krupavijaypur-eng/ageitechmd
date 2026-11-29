@@ -1,8 +1,9 @@
+
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, Leaf, LineChart, Tractor, Bot, Bug } from "lucide-react";
+import { LayoutGrid, Leaf, LineChart, Bot, Bug, Sprout } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation.tsx";
 
 import {
@@ -18,10 +19,10 @@ import { Separator } from "@/components/ui/separator";
 
 const links = [
   { nameKey: "nav.dashboard", href: "/dashboard", icon: LayoutGrid },
+  { nameKey: "nav.advisory", href: "/dashboard/advisory", icon: Sprout },
   { nameKey: "nav.recommendations", href: "/dashboard/recommendations", icon: Leaf },
   { nameKey: "nav.marketPrices", href: "/dashboard/market", icon: LineChart },
   { nameKey: "nav.diagnosis", href: "/dashboard/diagnosis", icon: Bug },
-  { nameKey: "nav.myFarm", href: "/dashboard/farm", icon: Tractor },
 ];
 
 export function MainNav() {
